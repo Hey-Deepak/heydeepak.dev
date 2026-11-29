@@ -182,7 +182,7 @@ private fun Features() {
                     HeyBuddy.builds.forEach { build ->
                         Li(attrs = {
                             classes("hb-pill")
-                            if (build.accessSubject != null) classes("is-beta")
+                            if (build.href != null) classes("is-beta")
                         }) { Text("${build.name} · ${build.status.lowercase()}") }
                     }
                 }
@@ -230,27 +230,27 @@ private fun Download() {
         SectionHead(HeyBuddy.DOWNLOAD_EYEBROW, HeyBuddy.DOWNLOAD_TITLE, HeyBuddy.BETA_NOTE)
         Ul(attrs = { classes("hb-builds") }) {
             HeyBuddy.builds.forEach { build ->
-                val subject = build.accessSubject
+                val href = build.href
                 Li(attrs = {
                     classes("hb-card", "hb-build")
-                    if (subject == null) classes("is-later")
+                    if (href == null) classes("is-later")
                 }) {
                     Div(attrs = { classes("hb-build-top") }) {
                         SvgIcon(build.icon, "hb-build-icon")
                         Span(attrs = {
                             classes("hb-status")
-                            if (subject != null) classes("is-beta")
+                            if (href != null) classes("is-beta")
                         }) { Text(build.status) }
                     }
                     H3(attrs = { classes("hb-h3") }) { Text(build.name) }
                     P(attrs = { classes("hb-body") }) { Text(build.detail) }
-                    if (subject != null) {
-                        A(href = HeyBuddy.accessHref(subject), attrs = {
+                    if (href != null) {
+                        A(href = href, attrs = {
                             classes("hb-btn", "hb-btn-outline")
-                            attr("aria-label", "Ask for access to the ${build.name} beta by email")
+                            attr("aria-label", "${build.action}: Hey Buddy for ${build.name}")
                         }) {
-                            SvgIcon(Icon.MAIL)
-                            Text(HeyBuddy.ASK_FOR_ACCESS)
+                            SvgIcon(Icon.DOWNLOAD)
+                            Text(build.action)
                         }
                     } else {
                         Span(attrs = { classes("hb-btn", "hb-btn-disabled"); attr("aria-disabled", "true") }) {
@@ -260,6 +260,15 @@ private fun Download() {
                 }
             }
         }
+        Div(attrs = { classes("hb-ctas") }) { GithubButton() }
+    }
+}
+
+@Composable
+private fun GithubButton() {
+    A(href = HeyBuddy.GITHUB_URL, attrs = { classes("hb-btn", "hb-btn-ghost", "hb-btn-lg") }) {
+        SvgIcon(Icon.GITHUB)
+        Text(HeyBuddy.GITHUB_LABEL)
     }
 }
 
@@ -292,7 +301,10 @@ private fun FinalCta() {
         Div(attrs = { classes("hb-cta") }) {
             H2(attrs = { classes("hb-h2") }) { Text(HeyBuddy.CTA_TITLE) }
             P(attrs = { classes("hb-sub") }) { Text(HeyBuddy.CTA_TEXT) }
-            BetaButton("hb-btn-lg")
+            Div(attrs = { classes("hb-ctas") }) {
+                BetaButton("hb-btn-lg")
+                GithubButton()
+            }
         }
     }
 }

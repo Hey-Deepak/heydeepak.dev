@@ -3,7 +3,7 @@ package dev.heydeepak.site
 import dev.heydeepak.site.components.Icon
 
 // heydeepak.dev/heybuddy: every fact on that page, from Deepak's Hey Buddy brief (2026-11-25).
-// Early beta: no store badges, no public download, no store claims. The only digits are in the sample pairing code.
+// Early beta, open source: downloads and the guide live on GitHub; no store badges or store claims. The only digits are in the sample pairing code.
 // Text in backticks is drawn as code.
 
 /** One setup step; its number is drawn by CSS. */
@@ -12,13 +12,14 @@ class SetupStep(val title: String, val text: String)
 /** A titled point with an icon (bento tiles, ways to connect, security points). */
 class IconPoint(val icon: Icon, val title: String, val text: String)
 
-/** A build: [accessSubject] set means "ask for access" by email, null means not out yet. */
+/** A build: [href] set means a GitHub link with [action] as its label, null means not out yet. */
 class HeyBuddyBuild(
     val icon: Icon,
     val name: String,
     val status: String,
     val detail: String,
-    val accessSubject: String? = null,
+    val href: String? = null,
+    val action: String = "",
 )
 
 class Faq(val question: String, val answer: String)
@@ -52,6 +53,9 @@ object HeyBuddy {
     const val MAIN_ID = "main"
     const val SKIP = "Skip to content"
     val nav = listOf(NavLink(HOW_ID, "How it works"), NavLink(SECURITY_ID, "Security"), NavLink(FAQ_ID, "FAQ"))
+    const val GITHUB_URL = "https://github.com/Hey-Deepak/HeyBuddy"
+    const val RELEASES_URL = "$GITHUB_URL/releases/latest"
+    const val GITHUB_LABEL = "Read the guide on GitHub"
     const val GET_BETA = "Get the beta"
     const val SEE_HOW = "See how it works"
 
@@ -157,13 +161,20 @@ object HeyBuddy {
 
     const val DOWNLOAD_EYEBROW = "Download"
     const val DOWNLOAD_TITLE = "Get the beta"
-    const val BETA_NOTE = "Early beta: there is no public download yet. Ask for access by email."
-    const val ASK_FOR_ACCESS = "Ask for access"
+    const val BETA_NOTE = "Early beta, free and open source. Downloads and the step-by-step install guide are on GitHub."
     const val NOT_YET = "Not available yet"
+    private const val DOWNLOAD = "Download on GitHub"
     val builds = listOf(
-        HeyBuddyBuild(Icon.LAPTOP, "Mac", "Beta", "The Mac app, as a DMG.", accessSubject = "Hey Buddy Mac beta"),
-        HeyBuddyBuild(Icon.PHONE, "Android", "Beta", "The phone app.", accessSubject = "Hey Buddy Android beta"),
-        HeyBuddyBuild(Icon.PHONE, "iPhone", "Coming soon", "Next after Android."),
+        HeyBuddyBuild(Icon.LAPTOP, "Mac", "Beta", "The Mac app, as a DMG. Apple silicon.", RELEASES_URL, DOWNLOAD),
+        HeyBuddyBuild(Icon.PHONE, "Android", "Beta", "The phone app, as an APK.", RELEASES_URL, DOWNLOAD),
+        HeyBuddyBuild(
+            Icon.PHONE,
+            "iPhone",
+            "Build it yourself",
+            "Not on the App Store yet. Build it free with Xcode.",
+            "$GITHUB_URL#3-iphone",
+            "How to build",
+        ),
         HeyBuddyBuild(Icon.WINDOWS, "Windows", "Planned", "Not yet: Hey Buddy runs on the Mac for now."),
     )
 
@@ -190,7 +201,7 @@ object HeyBuddy {
     )
 
     const val CTA_TITLE = "Try it on your Mac and phone"
-    const val CTA_TEXT = "Mac + Android, in early beta. Ask for access by email."
+    const val CTA_TEXT = "Mac + Android, in early beta. Free and open source."
 
     const val FOOTER_OWNER = "© Deepak Choudhary"
     const val FOOTER_HOME = "heydeepak.dev"
@@ -205,6 +216,4 @@ object HeyBuddy {
     /** The link from the home page's Buddy project. */
     // The comment fits beside the link on a 375px phone.
     val homeLink = SiteLink(PATH, "heydeepak.dev/heybuddy", "# early beta")
-
-    fun accessHref(subject: String) = "mailto:${Profile.EMAIL}?subject=${subject.replace(" ", "%20")}"
 }
