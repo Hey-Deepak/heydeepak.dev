@@ -1,14 +1,15 @@
 import contextlib
 import io
+import re
 import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
 from unittest import mock
 
-from check_site import (BUILT_IN, attribute_texts, canonical_hrefs, check_link, forbidden_patterns, main,
-                        find_forbidden, json_ld_person, link_ok, load_patterns, missing_required, missing_seo,
-                        page_problems, page_text, unlisted_articles)
+from check_site import (BUILT_IN, attribute_texts, canonical_hrefs, check_link, dead_inside_links, forbidden_patterns,
+                        main, find_forbidden, json_ld_person, link_ok, load_patterns, missing_required, missing_seo,
+                        page_problems, page_text, required_texts, script_problems, unlisted_articles)
 
 
 class CheckSiteTest(unittest.TestCase):
@@ -193,6 +194,33 @@ class CheckSiteTest(unittest.TestCase):
                                                  "<loc>https://heydeepak.dev/articles/one-more</loc>", encoding="utf-8")
             (Path(d) / "feed.xml").write_text("<link>https://heydeepak.dev/articles/one-more</link>", encoding="utf-8")
             self.assertEqual(unlisted_articles(Path(d)), ["one is not in feed.xml"])
+
+    def test_links_inside_the_site_must_lead_somewhere(self):
+        with tempfile.TemporaryDirectory() as d:
+            site = Path(d)
+            (site / "articles").mkdir()
+            (site / "index.html").write_text(
+                '<p id="top"></p><a href="/">x</a><a href="#top">x</a><a href="#gone">x</a><a href="/articles/one#why">x</a>'
+                '<a href="/articles/one#how">x</a><a href="/articles/two">x</a><a href="/resume.pdf">x</a>'
+                '<a href="mailto:a@b.c">x</a><a href="https://example.com/nope">x</a>', encoding="utf-8")
+            (site / "articles" / "one.html").write_text('<h2 id="why"></h2><a href="/#top">x</a><a href="/articles/">x</a>', encoding="utf-8")
+            (site / "articles" / "index.html").write_text("<p>list</p>", encoding="utf-8")
+            self.assertEqual(dead_inside_links(site),
+                             ["index.html: #gone", "index.html: /articles/one#how", "index.html: /articles/two"])
+
+    def test_each_page_has_its_own_required_texts(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "articles").mkdir()
+            (Path(d) / "index.txt").write_text("Deepak\n\nLast updated\n", encoding="utf-8")
+            (Path(d) / "articles" / "one.txt").write_text("Why?\n", encoding="utf-8")
+            self.assertEqual(required_texts(Path(d)), {"index.html": ["Deepak", "Last updated"], "articles/one.html": ["Why?"]})
+
+    def test_what_a_script_says_is_checked_too(self):
+        forbidden = forbidden_patterns()
+        self.assertEqual(script_problems("home.js", "say('I run a team of agents'); const z = .26 + 43758.5453;", forbidden, []), [])
+        self.assertEqual(script_problems("home.js", "say('Deepak is available for hire')", forbidden, []),
+                         ["FAIL forbidden: home.js: available for hire"])
+        self.assertEqual(script_problems("home.js", "say('secret name')", [], [re.compile("secret")]), ["FAIL private: home.js"])
 
 
 if __name__ == "__main__":

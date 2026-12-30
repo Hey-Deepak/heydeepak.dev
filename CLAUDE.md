@@ -4,7 +4,14 @@ Personal site heydeepak.dev. Public repo: never commit secrets (see SECURITY.md)
 
 ## Stack
 
-Kotlin 2.4.10, Kobweb 0.25.1 (Compose HTML), static export. Design: Buddy "Terminal Warmth" (dark, amber, teal).
+Kotlin 2.4.10, Kobweb 0.25.1 (Compose HTML), static export. Design: Buddy "Terminal Warmth" (dark, amber, teal), as art:
+every picture is made of letters.
+
+Two kinds of pages:
+- **Film pages** (`/`, `/work`, `/articles/…`, `404.html`): Kotlin writes the HTML, and the small scripts in `public/film/`
+  add the moving letters, Buddy and the field to ask in. All text must be there without the scripts.
+  They don't load the app: `scripts/finish_export.py` takes it out and names the film folder after its content.
+- **App pages** (`/terminal`, `/heybuddy/`): the Compose app with `public/site.css`. `/terminal` is the home page from before the film.
 
 ## Commands
 
@@ -20,7 +27,8 @@ Kotlin root: `site/src/jsMain/kotlin/dev/heydeepak/site/`. Static files: `site/s
 
 ## Content rules
 
-- Page text says only what the resume says.
+- Page text says only what the resume says. One fact is newer: six client SDKs, four of them on the shared core.
+- The home page may repeat numbers from an article (`OneNight`).
 - Never put on the page: a phone number, pay/CTC, job-seeking wording, unreleased work, or an address beyond "India".
 - No invented hashes, metrics or dates.
 - Every number on the page must appear in the resume text.
@@ -31,14 +39,27 @@ Kotlin root: `site/src/jsMain/kotlin/dev/heydeepak/site/`. Static files: `site/s
   Every other rule here holds for them too.
 - The resume PDF is never committed (`*.pdf` is gitignored); it is served from a GitHub Release asset.
 
+## Film pages
+
+- A page is a talk: an `Opening` (its picture, what Buddy says, the questions offered at once), its `Point`s (a question and
+  Buddy's short answer), and one `Answer(id) { … }` for each point. `AskPage` in `components/Talk.kt` makes the map and the
+  list beside the text from them.
+- Pictures are drawn in `public/film/pictures.js`; the home page's scenes are in `public/film/home.js`.
+- Readers ask in their own words, and `public/film/ask.js` finds the best line by counting words, with no server and no AI.
+  When a fair question lands wrong, add the missing word to that point's `also` and the question to `scripts/ask.test.mjs`.
+- The film stands still for `prefers-reduced-motion`, and without WebGL a still picture takes its place.
+
 ## Articles
 
 - One article is one entry in `Posts.kt` (newest first), one page `pages/articles/<Name>.kt`, and one item each in
   `sitemap.xml` and `feed.xml`. The file name gives the route (`SelfRepair` → `/articles/self-repair`) and must equal `slug`.
+- It is a talk like every film page: 7 to 9 questions a reader would ask, in the order of the story. Buddy answers each in a
+  line or two, then come Deepak's own words. Somebody who reads only the map must know the whole story.
+- No byline, no "write to me" and no line about RSS on the page.
 - Pictures go in `public/articles/img/<slug>-<name>.webp`, never in `public/articles/<slug>/`: a folder with a page's name
   hides that page on GitHub Pages. Each article has a share picture, `<slug>-share.jpg`, 1200x630,
-  and a `cover`, which the home page shows while that article is the newest.
-- The parts to write with are in `components/Pager.kt`. Preview with `python3 scripts/preview.py`: a plain file server
+  and a `cover`, which the terminal shows while that article is the newest.
+- The parts to write with are in `components/Article.kt`. Preview with `python3 scripts/preview.py`: a plain file server
   doesn't find pages without `.html`, GitHub Pages does.
 
 ## Updating the site (every change follows this loop)
@@ -56,13 +77,14 @@ The request may come as "update my website", `/website ...` or a Buddy-launched 
 4. **Wait for CI's `build` job** (export, unit tests, checks with the resume PDF). Fix any failure on the branch.
 5. **Merge, on the user's OK.** The `deploy` job publishes the site; watch it with `gh run watch`.
 6. **Live check.**
-   1. Fetch `/`, `404.html`, `robots.txt`, `sitemap.xml`, `og.png`, `photo.jpg`, `apple-touch-icon.png` and `resume.pdf` into a temp dir.
+   1. Fetch every page in the sitemap, `404.html`, `robots.txt`, `sitemap.xml`, `feed.xml`, `og.png`, `apple-touch-icon.png` and `resume.pdf` into a temp dir.
    2. Run `check_site.py <dir> --require-file resume.pdf --pdf <dir>/resume.pdf`.
    3. Tell the user the result and the link.
 
 Also:
 - Keep `LAST_UPDATED` and the sitemap's `<lastmod>` equal.
-- After a role or proof-number change, run `./scripts/og/render.sh`.
+- `scripts/required/<page>.txt` lists what a page must say, one text a line. Change it together with the page.
+- After a change to the headline, a role or a proof number, run `./scripts/og/render.sh` (the share pictures).
 
 ## Updating the resume
 

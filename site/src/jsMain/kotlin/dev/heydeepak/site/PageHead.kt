@@ -1,10 +1,14 @@
 package dev.heydeepak.site
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import kotlinx.browser.document
 import org.w3c.dom.Element
 
-/** What a page puts in the head instead of the home page's title, description, social tags and canonical. */
-/** [image] is an absolute URL of a 1200x630 share picture; null keeps a text-only card. [jsonLd] describes the page to search engines. */
+/**
+ * What a page puts in the head instead of the home page's title, description, social tags and canonical.
+ * [image] is an absolute URL of a 1200x630 share picture; null keeps a text-only card. [jsonLd] describes the page to search engines.
+ */
 class PageHead(val title: String, val description: String, val url: String, val image: String? = null, val jsonLd: String? = null)
 
 // The site-wide head carries the employer (Person JSON-LD) and og.png (the role line); a page with its own head drops them.
@@ -72,3 +76,33 @@ private fun imageTags(image: String) = listOf(
     Triple("property", "og:image:height", SHARE_HEIGHT),
     Triple("name", "twitter:image", image),
 )
+
+private const val APP_LOOK = "link[rel='stylesheet'][href='/site.css']"
+private const val FILM = "/film"
+
+/** What both scripts are made of; the browser fetches the parts together, not one after the other. */
+private val filmParts = listOf("film", "shaders", "pictures", "stage", "buddy", "ask")
+
+/** The two scripts a film page can run, in `public/film/`. */
+enum class FilmScript(val file: String) { HOME("home"), PAGE("page") }
+
+/**
+ * A page of the film: it has its own small stylesheet and [script], and the export takes the app out of it
+ * (scripts/finish_export.py). [head] is null on the home page, which owns the site-wide head.
+ */
+@Composable
+fun FilmPage(script: FilmScript, head: PageHead? = null) = DisposableEffect(script) {
+    val restoreHead = head?.let(::applyPageHead)
+    document.head?.let { useFilm(it, script) }
+    onDispose { restoreHead?.invoke() }
+}
+
+// Nothing here is undone: every link on this site loads a whole page.
+private fun useFilm(head: Element, script: FilmScript) {
+    head.querySelector(APP_LOOK)?.setAttribute("href", "$FILM/film.css")
+    val tags = filmParts.joinToString("") { """<link rel="modulepreload" href="$FILM/$it.js">""" } +
+        """<script type="module" src="$FILM/${script.file}.js"></script>"""
+    // Scripts written as HTML don't run, so the exported page keeps what Kotlin wrote; the dev server needs one that runs.
+    if (isExporting()) head.insertAdjacentHTML("beforeend", tags)
+    else head.append(document.createRange().createContextualFragment(tags))
+}

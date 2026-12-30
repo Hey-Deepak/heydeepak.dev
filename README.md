@@ -1,6 +1,6 @@
 # heydeepak.dev
 
-Personal site of Deepak, built with Kotlin and Compose HTML via [Kobweb](https://github.com/varabyte/kobweb) 0.25.1. The static export puts real HTML in the page source.
+Personal site of Deepak, built with Kotlin and Compose HTML via [Kobweb](https://github.com/varabyte/kobweb) 0.25.1. The static export puts real HTML in the page source; a few small scripts add a film made of letters, and Buddy, who answers questions about the page.
 
 ## Commands
 
@@ -9,7 +9,7 @@ Personal site of Deepak, built with Kotlin and Compose HTML via [Kobweb](https:/
 ./scripts/export.sh
 
 # Preview the export at http://127.0.0.1:8100
-python3 -m http.server 8100 --bind 127.0.0.1 -d site/.kobweb/site
+python3 scripts/preview.py
 
 # Content, SEO and (with --links) link checks, then the checker's unit tests
 python3 scripts/check_site.py site/.kobweb/site --links
@@ -32,7 +32,9 @@ gh workflow run "Deploy site"
 ## Layout
 
 - `site/src/jsMain/kotlin/dev/heydeepak/site/` - pages, components and `Content.kt` (every fact on the page)
-- `site/src/jsMain/resources/public/` - static files and CSS
+- `site/src/jsMain/resources/public/film/` - the film: its pictures, Buddy, the field to ask in, and the look of these pages
+- `site/src/jsMain/resources/public/` - other static files, and the CSS of the terminal page
+- `scripts/finish_export.py` - the export's last step: takes the app out of the pages that don't need it
 - `site/build.gradle.kts` - `<head>` tags (description, Open Graph, JSON-LD) in `SiteMeta`
 - `site/.kobweb/conf.yaml` - the `<title>`, which must equal `SiteMeta.TITLE`
 

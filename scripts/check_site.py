@@ -161,17 +161,52 @@ class _LinkParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.hrefs: list[str] = []
+        self.ids: set[str] = set()
 
     def handle_starttag(self, tag, attrs):
-        href = dict(attrs).get("href")
-        if tag == "a" and href:
-            self.hrefs.append(href)
+        a = dict(attrs)
+        if tag == "a" and a.get("href"):
+            self.hrefs.append(a["href"])
+        if a.get("id"):
+            self.ids.add(a["id"])
+
+
+def _links(html: str) -> _LinkParser:
+    parser = _LinkParser()
+    parser.feed(html)
+    return parser
+
+
+ADDED_LATER = {"/resume.pdf"}  # CI downloads it after the export; --require-file checks it
+TERMINAL_COMMANDS = {"terminal.html#all", "terminal.html#help"}  # typed for you by the terminal, not places on its page
+
+
+def page_file(site_dir: Path, path: str) -> Path | None:
+    """The file GitHub Pages serves for [path], or None."""
+    name = path.strip("/")
+    names = [name, f"{name}.html", f"{name}/index.html"] if name else ["index.html"]
+    return next((site_dir / n for n in names if (site_dir / n).is_file()), None)
+
+
+def dead_inside_links(site_dir: Path) -> list[str]:
+    """Links from page to page that lead nowhere, and `#places` that aren't on their page."""
+    pages = {page: _links(page.read_text(encoding="utf-8", errors="replace")) for page in sorted(site_dir.rglob("*.html"))}
+    problems = []
+    for page, links in pages.items():
+        for href in sorted(set(links.hrefs)):
+            url = urlparse(href)
+            if url.scheme or url.netloc or url.path in ADDED_LATER:
+                continue
+            target = page_file(site_dir, url.path) if url.path else page
+            if target and f"{target.relative_to(site_dir)}#{url.fragment}" in TERMINAL_COMMANDS:
+                continue
+            if target is None or (url.fragment and target in pages and url.fragment not in pages[target].ids):
+                problems.append(f"{page.relative_to(site_dir)}: {href}")
+    return problems
 
 
 def external_links(html: str) -> list[str]:
-    parser = _LinkParser()
-    parser.feed(html)
-    return [h for h in parser.hrefs
+    return [h for h in _links(html).hrefs
             if h.startswith(("http://", "https://")) and (urlparse(h).hostname or "").lower() not in SAME_SITE_HOSTS]
 
 
@@ -313,6 +348,17 @@ def page_problems(name: str, html: str, forbidden: list[re.Pattern], private: li
     return fails
 
 
+def script_problems(name: str, code: str, forbidden: list[re.Pattern], private: list[re.Pattern]) -> list[str]:
+    """What the film's scripts say is page text too, so it gets the same wording checks."""
+    fails = [f"FAIL forbidden: {name}: {snippet}" for snippet in sorted(printable_hits([code], forbidden))]
+    return fails + ([f"FAIL private: {name}"] if find_forbidden(code, private) else [])
+
+
+def required_texts(folder: Path) -> dict[str, list[str]]:
+    """`<folder>/<page>.txt` lists what <page>.html must say, one text a line."""
+    return {f"{file.relative_to(folder).with_suffix('')}.html": _read_lines(file) for file in sorted(folder.rglob("*.txt"))}
+
+
 def _read_lines(path: Path) -> list[str]:
     if not path.is_file():
         return []
@@ -346,14 +392,17 @@ def main(argv: list[str]) -> int:
         fails += page_problems(name, html, forbidden, private)
         links.update(external_links(html))
 
-    index = site / "index.html"
-    if index.is_file():
-        text = page_text(index.read_text(encoding="utf-8", errors="replace"))
-        for req in missing_required(text, _read_lines(HERE / "required-text.txt")):
-            fails.append(f"FAIL required: index.html is missing: {req}")
-    elif pages:
-        fails.append("FAIL file: index.html")
+    for script in sorted(site.glob("film*/*.js")):
+        fails += script_problems(str(script.relative_to(site)), script.read_text(encoding="utf-8"), forbidden, private)
 
+    for name, required in required_texts(HERE / "required").items() if pages else ():
+        if not (site / name).is_file():
+            fails.append(f"FAIL file: {name}")
+            continue
+        text = page_text((site / name).read_text(encoding="utf-8", errors="replace"))
+        fails += [f"FAIL required: {name} is missing: {text_}" for text_ in missing_required(text, required)]
+
+    fails += [f"FAIL link inside: {problem}" for problem in dead_inside_links(site)]
     fails += [f"FAIL seo: {problem}" for problem in missing_seo(site)]
     fails += [f"FAIL article: {problem}" for problem in unlisted_articles(site)]
 
