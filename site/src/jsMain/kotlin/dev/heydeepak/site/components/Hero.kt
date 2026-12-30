@@ -39,7 +39,7 @@ internal fun AttrsScope<*>.streamRow(index: Int) {
 
 /**
  * `whoami`: the name art, who I am, the headline, the pitch, the buttons, the proof numbers and the
- * status cards; a card click [run]s its command. Wide screens put who-I-am and the cards in a right column.
+ * panes; a pane click [run]s its command. Wide screens put who-I-am and the panes in a right column.
  */
 @Composable
 fun WhoAmI(reveal: Reveal, withTitle: Boolean = true, run: (String) -> Unit) {
@@ -64,13 +64,10 @@ fun WhoAmI(reveal: Reveal, withTitle: Boolean = true, run: (String) -> Unit) {
                         attr("height", PHOTO_SIZE_PX.toString())
                     })
                     Div {
-                        P(attrs = { classes("hello-text") }) {
-                            Text("Hey, I’m ")
-                            // Reverse video, like a terminal selection.
-                            Span(attrs = { classes("rev") }) { Text("Deepak") }
-                        }
+                        // The art says the name, so this line says the job.
+                        P(attrs = { classes("hello-text") }) { Text(Profile.TITLE) }
                         P(attrs = { classes("hero-role") }) {
-                            Text("${Profile.ROLE} ")
+                            Text("${Profile.LEVEL} ")
                             Span(attrs = { classes("at") }) { Text("@") }
                             Text(" ${Profile.COMPANY}")
                         }
@@ -100,7 +97,7 @@ fun WhoAmI(reveal: Reveal, withTitle: Boolean = true, run: (String) -> Unit) {
         }
         // Value first, then its label: the page text reads "22 Android SDK releases in 11 months".
         Ul(attrs = { classes("hero-stats"); attr("aria-label", "Highlights"); streamRow(row) }) {
-            proofStats.forEach { stat ->
+            heroStats.forEach { stat ->
                 Li(attrs = { classes("hero-stat") }) {
                     Span(attrs = { classes("hs-num") }) { Text(stat.value) }
                     Text(" ")
@@ -109,31 +106,40 @@ fun WhoAmI(reveal: Reveal, withTitle: Boolean = true, run: (String) -> Unit) {
             }
         }
         Ul(attrs = { classes("hero-cards"); attr("aria-label", "Highlights to open"); streamRow(row) }) {
-            heroCards.forEachIndexed { index, card -> Li { HeroCardLink(index + 1, card, run) } }
+            heroCards.forEach { card -> Li { HeroPane(card, run) } }
         }
     }
 }
 
-/** One status card: the whole card is a link to its section (no JS), run in the shell with it. */
+/** One pane, titled on its border like a split terminal: the whole pane is a link (no JS), run in the shell with it. */
 @Composable
-private fun HeroCardLink(number: Int, card: HeroCard, run: (String) -> Unit) {
-    A(href = "#${card.command}", attrs = {
+private fun HeroPane(card: HeroCard, run: (String) -> Unit) {
+    A(href = card.href ?: "#${card.command}", attrs = {
         classes("hcard")
         if (card.status == CardStatus.RUNNING) classes("is-running")
-        onClick { event ->
+        if (card.href == null) onClick { event ->
             event.preventDefault()
             run(card.command)
         }
     }) {
         Span(attrs = { classes("hc-top"); attr("aria-hidden", "true") }) {
-            Span(attrs = { classes("hc-num") }) { Text(number.toString().padStart(2, '0')) }
-            Span(attrs = { classes("hc-cmd") }) { Text("→ ${card.command}") }
+            Span(attrs = { classes("hc-cmd") }) { Text(card.command) }
+            Span(attrs = { classes("hc-tag") }) { Text(card.status.label) }
         }
-        Span(attrs = { classes("hc-title") }) { Text(card.title) }
-        Span(attrs = { classes("sr-only") }) { Text(": ") }
-        Span(attrs = { classes("hc-line") }) { Text(card.line) }
-        Span(attrs = { classes("sr-only") }) { Text(". Status: ") }
-        Span(attrs = { classes("hc-tag") }) { Text(card.status.label) }
+        card.picture?.let { picture ->
+            Span(attrs = { classes("hc-pic") }) {
+                Img(src = picture.src, alt = picture.alt, attrs = {
+                    attr("width", picture.width.toString())
+                    attr("height", picture.height.toString())
+                })
+            }
+        }
+        Span(attrs = { classes("hc-text") }) {
+            Span(attrs = { classes("hc-title") }) { Text(card.title) }
+            Span(attrs = { classes("sr-only") }) { Text(": ") }
+            Span(attrs = { classes("hc-line") }) { Text(card.line) }
+            Span(attrs = { classes("sr-only") }) { Text(". Status: ${card.status.label}") }
+        }
     }
 }
 

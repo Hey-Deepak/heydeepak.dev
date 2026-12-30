@@ -24,6 +24,7 @@
   --bg: oklch(14.6% 0.014 269);         /* #080A10 */
   --card: oklch(17.5% 0.017 274);       /* #0E1018 */
   --border: oklch(23.6% 0.033 276);     /* #1A1D2E */
+  --pane: color-mix(in oklch, var(--border) 62%, var(--mid));
   --input: oklch(15.7% 0.020 274);      /* #0A0C15 */
   --text: oklch(92.5% 0.010 94);        /* #E8E6DF */
   --mid: oklch(71.4% 0.019 261);        /* #9CA3AF */
@@ -304,14 +305,13 @@ a:hover { color: var(--amber); }
   gap: 1ch;
   min-height: 1.75rem;
   padding-inline: 1.25ch;
-  border-radius: 999px;
-  background: var(--amber);
-  color: var(--on-amber);
-  font: 700 var(--text-micro)/1 var(--font-mono);
+  border-radius: 3px;
+  color: var(--text);
+  font: 600 var(--text-micro)/1 var(--font-mono);
   white-space: nowrap;
   transform: translateY(-50%);
 }
-.titlebar-resume:hover { background: var(--amber-hover); color: var(--on-amber); }
+.titlebar-resume:hover { background: var(--amber-tint); color: var(--amber); }
 
 .transcript {
   position: relative;
@@ -325,6 +325,7 @@ a:hover { color: var(--amber); }
 }
 .transcript:focus-visible { outline-offset: -3px; }
 .entry + .entry { margin-top: var(--space-md); }
+.entry:first-child + .entry { margin-top: var(--space-2xs); }
 .entry > .prompt + .out { margin-top: var(--space-2xs); }
 /* Before the app: only the boot shows; every other baked output is one click away (js, 3 s grace). */
 html.js .entry[data-static]:not(.is-boot) { display: none; }
@@ -454,14 +455,12 @@ html.js .entry[data-static]:not(.is-boot) { display: none; }
 .art-shade { color: var(--amber-shade); }
 
 .hello { display: flex; align-items: center; gap: var(--space-sm); }
-.hero-photo { flex: none; width: 52px; height: 52px; border: 2px solid var(--amber); border-radius: 50%; object-fit: cover; box-shadow: 0 0 16px -2px color-mix(in oklch, var(--amber) 45%, transparent); }
+.hero-photo { flex: none; width: 52px; height: 52px; border: 1px solid var(--pane); border-radius: 4px; object-fit: cover; }
 .hello-text { font-size: 1.125rem; font-weight: 700; color: var(--text); }
-/* The name in reverse video, like a terminal selection (`tput rev`): --bg on amber, 10:1. */
-.rev { padding: 0 0.5ch; background: var(--amber); color: var(--on-amber); box-shadow: 0 0 18px -4px color-mix(in oklch, var(--amber) 60%, transparent); }
-.hero-role { color: var(--text); }
+.hero-role { color: var(--mid); }
 .hero-role .at { color: var(--mid); }
 
-.hero-tag { margin-top: var(--space-xs); font-size: var(--text-small); letter-spacing: 0.06em; color: var(--teal); text-shadow: var(--glow-teal); }
+.hero-tag { margin-top: var(--space-xs); font-size: var(--text-small); text-transform: lowercase; color: var(--teal); }
 .tagline {
   min-width: 0;
   margin-top: var(--space-2xs);
@@ -471,14 +470,14 @@ html.js .entry[data-static]:not(.is-boot) { display: none; }
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
-.hero-pitch { max-width: 82ch; margin-top: var(--space-xs); font-size: 1.0625rem; }
+.hero-pitch { max-width: 82ch; margin-top: var(--space-xs); font-size: 1.0625rem; text-wrap: balance; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-sm); }
 
-/* whoami's proof numbers: value large, label small under it, hairline dividers; 2×2, one row of 4 when wide. */
+/* whoami's proof numbers: value large, label small under it, hairline dividers. */
 .hero-stats {
   --stat-gap: var(--space-md);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-sm) var(--stat-gap);
   margin-top: var(--space-md);
   padding-top: var(--space-sm);
@@ -487,63 +486,55 @@ html.js .entry[data-static]:not(.is-boot) { display: none; }
 .hero-stat { position: relative; display: flex; flex-direction: column; min-width: 0; }
 /* The divider sits in the middle of the gap, so both columns keep their full width; `content` switches it on. */
 .hero-stat::before { position: absolute; top: 0; bottom: 0; left: calc(var(--stat-gap) / -2); border-left: 1px solid var(--border); }
-.hero-stat:nth-child(even)::before { content: ""; }
+.hero-stat:not(:first-child)::before { content: ""; }
 .hs-num {
   font: 700 var(--text-hs)/1.15 var(--font-mono);
   letter-spacing: -0.02em;
-  color: var(--amber);
-  text-shadow: var(--glow-amber);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 .hs-label { margin-top: 2px; color: var(--mid); font-size: var(--text-micro); line-height: 1.45; text-wrap: balance; }
-/* One row of 4; the first label is the longest, so its column is wider (two lines each). */
+/* The first label is the longest, so its column is wider. */
 @container (min-width: 40rem) {
-  .hero-stats { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
-  .hero-stat:not(:first-child)::before { content: ""; }
+  .hero-stats { grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); }
 }
 
-/* whoami's status cards: one link each, numbered, with a mono status tag top right. */
-.hero-cards { display: grid; gap: var(--space-xs); margin-top: var(--space-md); }
+/* whoami's panes, like a split terminal: the name and status sit on the border line; the running one is the active pane. */
+.hero-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.375rem var(--space-sm); margin-top: var(--space-lg); }
+.hero-cards > li { min-width: 0; }
+.hero-cards > li:nth-child(-n+2) { grid-column: 1 / -1; }
 .hcard {
+  --edge: var(--pane);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  row-gap: 2px;
-  padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
+  align-content: start;
+  height: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
   color: var(--text);
   transition: transform var(--dur-micro) var(--ease-out);
 }
-.hcard:hover { border-color: var(--amber-line); color: var(--text); }
+.hcard.is-running, .hcard:hover { --edge: var(--amber); }
+.hcard:hover { color: var(--text); }
 .hcard:active { transform: translateY(1px); }
-.hc-top { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: 1.5ch; font-size: var(--text-micro); white-space: nowrap; }
-.hc-num { color: var(--mid); font-weight: 700; font-variant-numeric: tabular-nums; }
-.hc-cmd { color: var(--teal); font-weight: 600; }
-.hc-tag {
-  grid-column: 2;
-  grid-row: 1;
-  padding: 0.2em 0.9ch;
-  border: 1px solid var(--teal-line);
-  border-radius: 3px;
-  color: var(--teal);
-  font: 700 0.75rem/1.3 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.hcard.is-running .hc-tag { border-color: var(--amber-line); color: var(--amber); }
-.hc-title { grid-column: 1 / -1; margin-top: var(--space-3xs); font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
-.hc-line { grid-column: 1 / -1; color: var(--mid); font-size: var(--text-small); line-height: 1.5; }
-.hcard:hover .hc-title, .hcard:hover .hc-cmd { color: var(--amber); }
-/* Tablets: the three cards in a row; phones stack them. */
-@container (min-width: 56rem) {
-  .hero-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hcard { padding-inline: var(--space-xs); }
-  .hc-title { font-size: var(--text-body); }
-  .hc-line { font-size: var(--text-micro); }
+.hc-top { position: absolute; z-index: 1; inset: 0 1ch auto; display: flex; justify-content: space-between; font-size: var(--text-micro); line-height: 1; white-space: nowrap; transform: translateY(-50%); }
+.hc-top > span { padding-inline: 1ch; background: var(--bg); }
+.hc-cmd { color: var(--teal); font-weight: 700; }
+.hc-tag { color: var(--mid); }
+.hcard.is-running :is(.hc-cmd, .hc-tag), .hcard:hover .hc-cmd { color: var(--amber); }
+.hc-text { display: grid; gap: 2px; padding: var(--space-xs) var(--space-xs) 0.625rem; }
+.hc-title { font-weight: 700; line-height: 1.4; text-wrap: pretty; }
+.hc-line { color: var(--mid); font-size: var(--text-small); line-height: 1.45; }
+/* The picture never sets the pane's height: beside the left column it takes the room that is left. */
+.hc-pic { position: relative; display: block; margin-top: 0.625rem; aspect-ratio: 540 / 194; }
+.hc-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hero-cards > li:nth-child(2) .hc-pic { margin-top: 0; aspect-ratio: 5 / 2; }
+.hero-cards > li:nth-child(2) img { object-fit: cover; object-position: 50% 72%; }
+.hero-cards > li:nth-child(n+3) .hc-title { font-size: var(--text-small); }
+.hero-cards > li:nth-child(n+3) .hc-line { font-size: var(--text-micro); }
+/* Tablets: the two pictures side by side. */
+@container (min-width: 44rem) {
+  .hero-cards > li:nth-child(-n+2) { grid-column: auto; }
 }
 
 /* ./ship: the map, the hero's centrepiece */
@@ -1293,41 +1284,39 @@ html.ag-you-on, html.ag-you-on * { cursor: none; }
   .whoami { --art-cap: 1.0416667rem; }
 }
 
-/* Wide screens (the window at its full width): whoami is two columns. Left: the art (large), headline,
-   pitch, buttons, numbers. Right: who I am beside the art, the status cards under it. The cards' extra
-   height goes to the last row. */
+/* Wide screens (the window at its full width): one split terminal. Left: the art (large), headline, pitch, buttons,
+   numbers and two small panes. Right: who I am beside the art, then the two panes with pictures; both sides end on one line. */
 @media (min-width: 1240px) {
   .whoami {
     --art-cap: 1.5625rem;
     --hero-side: 27rem;
     --hero-gap: var(--space-xl);
+    --split: calc(var(--hero-gap) - var(--space-sm));
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--hero-side);
-    grid-template-rows: repeat(5, auto) 1fr;
-    column-gap: var(--hero-gap);
+    grid-template-columns: repeat(2, minmax(0, 1fr)) calc(var(--hero-side) + var(--split));
+    grid-template-rows: repeat(6, auto);
+    column-gap: var(--space-sm);
   }
-  .whoami-top { display: contents; }
-  .whoami .art { grid-area: 1 / 1; align-self: center; margin-block: var(--space-3xs) 0; }
-  .whoami-id { grid-area: 1 / 2; align-self: center; }
-  .whoami .tagline { grid-area: 2 / 1; }
-  .whoami .hero-pitch { grid-area: 3 / 1; }
-  .whoami .actions { grid-area: 4 / 1; }
-  .whoami .hero-stats { grid-area: 5 / 1; }
-  .whoami .hero-cards { grid-column: 2; grid-row: 2 / -1; grid-template-columns: minmax(0, 1fr); align-self: start; margin-top: var(--space-sm); }
-  .whoami .hcard { padding-inline: var(--space-sm); }
-  .whoami .hc-title { font-size: 1.0625rem; }
-  .whoami .hc-line { font-size: var(--text-small); }
+  .whoami-top, .whoami .hero-cards { display: contents; }
+  .whoami .art { grid-area: 1 / 1 / auto / 3; align-self: center; margin-block: var(--space-3xs) 0; }
+  .whoami-id { grid-area: 1 / 3; align-self: center; margin-left: var(--split); }
+  .whoami .tagline { grid-area: 2 / 1 / auto / 3; }
+  .whoami .hero-pitch { grid-area: 3 / 1 / auto / 3; }
+  .whoami .actions { grid-area: 4 / 1 / auto / 3; }
+  .whoami .hero-stats { grid-area: 5 / 1 / auto / 3; }
+  .whoami .hero-cards > li:nth-child(1) { grid-area: 2 / 3 / 5 / auto; margin: var(--space-sm) 0 0 var(--split); }
+  .whoami .hero-cards > li:nth-child(2) { grid-area: 5 / 3 / 7 / auto; margin: var(--space-md) 0 0 var(--split); }
+  .whoami .hero-cards > li:nth-child(3) { grid-area: 6 / 1; margin-top: var(--space-md); }
+  .whoami .hero-cards > li:nth-child(4) { grid-area: 6 / 2; margin-top: var(--space-md); }
+  .whoami .hcard:has(.hc-pic) { grid-template-rows: minmax(0, 1fr) auto; }
+  .whoami .hero-cards > li:nth-child(2) .hc-pic { aspect-ratio: auto; min-height: 5rem; }
   /* The art fills the left column (28.8em wide), still in whole-pixel cells. */
   .whoami .art { font-size: min(var(--art-cap), calc((100cqi - var(--hero-side) - var(--hero-gap)) / 29)); }
   @supports (width: 1cqi) and (font-size: round(down, 10px, 1px)) {
     .whoami .art { font-size: min(var(--art-cap), round(down, calc((100cqi - var(--hero-side) - var(--hero-gap)) / 28.8), var(--cell-step))); }
   }
-  /* Photo + greeting on one row, the role line under them at full width. */
-  .whoami-id .hello { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-md); row-gap: var(--space-xs); }
-  .whoami-id .hello > div { display: contents; }
-  .whoami-id .hero-role { grid-column: 1 / -1; }
-  .whoami-id .hero-photo { width: 64px; height: 64px; }
-  .whoami-id .hello-text { font-size: 1.375rem; }
+  .whoami-id .hero-photo { width: 72px; height: 72px; }
+  .whoami-id .hello-text { font-size: 1.25rem; }
 }
 
 @media (max-width: 860px) {
@@ -1394,14 +1383,15 @@ html.ag-you-on, html.ag-you-on * { cursor: none; }
 
 /* Small phones: the prompt keeps just "~$", so the input has room. */
 @media (max-width: 480px) {
+  /* The four buttons share one row, and the comment stays on one line. */
+  .whoami .actions { gap: var(--space-2xs); }
+  .whoami .actions :is(.tb-bracket, .tb-glyph) { display: none; }
+  .whoami .actions .tbtn { flex: 1 1 auto; justify-content: center; padding-inline: 1ch; }
+  .whoami .hero-tag { font-size: 0.7625rem; }
   .ps1-user, .ps1-at, .ps1-host, .ps1-colon { display: none; }
 }
 
 @media (max-width: 440px) {
-  /* Each card part stays on one line down to 320px. */
-  .hcard { padding-inline: var(--space-xs); }
-  .hc-title { font-size: var(--text-body); }
-  .hc-line { font-size: var(--text-micro); }
   /* The SEE ALSO links stay on one line each. */
   .man-links { padding-left: 0; font-size: var(--text-micro); }
   /* The longest stack item can't fit at the narrowest widths, so it may wrap. */

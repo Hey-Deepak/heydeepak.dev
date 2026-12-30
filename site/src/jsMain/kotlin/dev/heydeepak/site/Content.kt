@@ -3,7 +3,9 @@ package dev.heydeepak.site
 // Single source of truth for every fact on the page.
 
 object Profile {
-    const val ROLE = "SDE 3 · Tech Lead, Client SDKs"
+    const val LEVEL = "SDE 3"
+    const val TITLE = "Tech Lead, Client SDKs"
+    const val ROLE = "$LEVEL · $TITLE"
     const val COMPANY = "VideoSDK"
     const val EMAIL = "choudharydeepak990@gmail.com"
     const val RESUME = "/resume.pdf"
@@ -39,8 +41,7 @@ const val HERO_TAG = "MOBILE · REAL-TIME VIDEO & VOICE · AI AGENTS"
 // Two parts so a wrapped headline breaks after "SDKs" (resume: leads the 4 client SDKs; built the team's agent plugin and Buddy).
 const val HERO_HEADLINE_LEAD = "I lead mobile SDKs"
 const val HERO_HEADLINE_TAIL = "and build AI-agent tools."
-const val HERO_PITCH = "6+ years in mobile (Android). I lead VideoSDK’s 4 client SDKs — Android, iOS, Flutter and " +
-    "React Native — on one shared core, and build AI-agent tools for the SDK team."
+const val HERO_PITCH = "Android, iOS, Flutter and React Native at VideoSDK, and agent tools for the SDK team."
 
 const val LAST_UPDATED = "2026-12-30"
 
@@ -97,6 +98,9 @@ val proofStats = listOf(
     Stat("reach", "3M+", "shoppers reached (Ubuy)"),
     Stat("uptime", "6+", "years in mobile (Android)"),
 )
+
+/** whoami's numbers; the SDK count is already on its `ship` pane. */
+val heroStats = proofStats.filter { it.key != "sdks" }
 
 /** How a note reads in the `git show` diff: unchanged context, a real "before" the resume states, or added work. */
 enum class DiffKind { CONTEXT, REMOVED, ADDED }
@@ -256,19 +260,35 @@ val buddyProject = Project(
     teaser = "Talk to it from your phone; a daemon on your PC spawns and supervises Claude Code agents.",
 )
 
-/** A status card's tag; [RUNNING] is drawn amber, like Buddy's running dot. */
-enum class CardStatus(val label: String) { SHIPPED("shipped"), IN_USE("in use"), RUNNING("running") }
+/** A pane's status; [RUNNING] is drawn amber, like Buddy's running dot. */
+enum class CardStatus(val label: String) { SHIPPED("shipped"), IN_USE("in use"), RUNNING("running"), NEW("new") }
 
-/** A numbered status card beside whoami; [command] is what a click runs. Words only from the facts in this file. */
-class HeroCard(val title: String, val line: String, val status: CardStatus, val command: String)
+/** A pane's picture: a real screen or an article's picture, [width] x [height] pixels. */
+class PanePicture(val src: String, val alt: String, val width: Int, val height: Int)
+
+/** A pane beside whoami; a click runs [command], or opens [href]. Words only from the facts in this file. */
+class HeroCard(
+    val title: String,
+    val line: String,
+    val status: CardStatus,
+    val command: String,
+    val picture: PanePicture? = null,
+    val href: String? = null,
+)
 
 val heroCards = listOf(
+    // Cut from BuddyInfo.ONE_LINE; "running" is its project status.
+    HeroCard(
+        "${buddyProject.name} runs AI agents on my PC", "It asks, I answer from my phone.", CardStatus.RUNNING, "buddy",
+        PanePicture("/buddy/pane-approval.webp", "Buddy on the phone: an agent asks to edit a file, with Allow and Deny buttons", 540, 194),
+    ),
+    Posts.all.first().let { post ->
+        HeroCard(post.title, "${post.minutes} min read", CardStatus.NEW, "articles", post.cover, href = post.path)
+    },
     // Resume: Android 3.0, iOS 4.0, Flutter 5.0 and RN 2.0 shipped the same day.
     HeroCard(SHARED_CORE_TITLE.removeSuffix("."), "$SHARED_CORE_SHIPPED the same day", CardStatus.SHIPPED, "ship"),
     // In use: the team runs it.
     HeroCard(Factory.NAME, Factory.WHAT, CardStatus.IN_USE, "agents"),
-    // Cut from BuddyInfo.ONE_LINE; "running" is its project status.
-    HeroCard(buddyProject.name, "runs AI agents on your PC", CardStatus.RUNNING, "buddy"),
 )
 
 const val BUDDY_PS_TITLE = "buddy — supervising Claude Code agents"

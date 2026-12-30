@@ -495,8 +495,7 @@ private class MotdRow(val key: String, val text: String, val go: List<CmdItem>)
 @Composable
 private fun MotdOutput(shell: ShellState, reveal: Reveal) {
     val rows = listOf(
-        MotdRow(CMD_ARTICLES, "new: ${Posts.all.first().title}", listOf(CmdItem(CMD_ARTICLES, "read"))),
-        // whoami's Buddy card opens man buddy; its sub-commands sit here.
+        // whoami's Buddy pane opens man buddy; its sub-commands sit here.
         MotdRow(
             "buddy",
             "a replay of how its agents built this page",
