@@ -43,7 +43,7 @@ const val HERO_HEADLINE_LEAD = "I lead mobile SDKs"
 const val HERO_HEADLINE_TAIL = "and build AI-agent tools."
 const val HERO_PITCH = "Android, iOS, Flutter and React Native at VideoSDK, and agent tools for the SDK team."
 
-const val LAST_UPDATED = "2026-12-30"
+const val LAST_UPDATED = "2026-12-31"
 
 const val PHOTO_SRC = "/photo.jpg"
 const val PHOTO_ALT = "Deepak Choudhary"

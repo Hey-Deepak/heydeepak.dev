@@ -2188,8 +2188,8 @@ html:has(.pager) { scroll-padding-top: 4rem; }
 
 /* One mark for each repair: the count is the picture. */
 .pager .post > .tally { max-width: 46rem; margin-block: var(--space-xl); padding-block: var(--space-md); border-block: 1px solid var(--border); }
-.tally ul { display: grid; gap: var(--space-2xs); padding: 0; list-style: none; }
-.tally-row { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); align-items: baseline; column-gap: var(--space-md); font: 400 1rem/1.5 var(--font-mono); }
+.tally ul { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2xs) var(--space-md); padding: 0; list-style: none; }
+.tally-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; font: 400 1rem/1.5 var(--font-mono); }
 .tally-marks { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
 .tally-row.is-no .tally-marks { color: var(--red); }
 .tally-row.is-yes .tally-marks { color: var(--teal); }
@@ -2204,6 +2204,14 @@ html:has(.pager) { scroll-padding-top: 4rem; }
 .measured tbody th { font-weight: 400; }
 .measured td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .measured td.is-after { color: var(--teal); font-weight: 700; }
+/* Two lists of search results; a dashed line marks the places left out. */
+.pager .post > .found { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md) var(--space-lg); max-width: 46rem; margin-block: var(--space-lg); padding-block: var(--space-md); border-block: 1px solid var(--border); }
+.found .found-label { margin: 0; color: var(--mid); font-size: var(--text-small); }
+.found ol { display: grid; gap: var(--space-2xs); margin-top: var(--space-2xs); padding-left: 3ch; list-style: decimal; font: 400 0.9375rem/1.5 var(--font-mono); }
+.found li::marker { color: var(--mid); font-variant-numeric: tabular-nums; }
+.found li.is-later { margin-top: var(--space-2xs); padding-top: var(--space-xs); border-top: 1px dashed var(--pane); }
+.found li.is-answer, .found li.is-answer::marker { color: var(--teal); font-weight: 700; }
+.found figcaption { grid-column: 1 / -1; color: var(--mid); font-size: var(--text-small); }
 
 .pager .post-end { max-width: var(--measure); margin-top: var(--space-xl); padding-top: var(--space-md); border-top: 1px solid var(--border); color: var(--mid); font-size: 1rem; }
 .pager .post-intro { margin-top: var(--space-sm); font-size: 1.125rem; }
@@ -2237,7 +2245,7 @@ html:has(.pager) { scroll-padding-top: 4rem; }
   .pager { --gutter: 1.25rem; }
   .pager-text { padding-top: var(--space-lg); }
   .pics.is-pair { gap: var(--space-xs); }
-  .tally-row { grid-template-columns: minmax(0, 1fr); }
-  .tally ul { gap: var(--space-sm); }
+  .tally ul { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
   .measured th, .measured td { padding-right: var(--space-xs); font-size: 0.9375rem; }
+  .pager .post > .found { grid-template-columns: minmax(0, 1fr); }
 }

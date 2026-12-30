@@ -179,4 +179,27 @@ fun BeforeAfter(caption: String, vararg rows: Measured) = Table(attrs = { classe
     }
 }
 
+/** One search result: its [place] in the list, its [title], and whether it [answers] the question. */
+class Found(val place: Int, val title: String, val answers: Boolean = false)
+
+/** What the same question found [before] and [after] a fix. Places may jump; the numbers are the real ones. */
+@Composable
+fun FoundPages(caption: String, before: List<Found>, after: List<Found>) = TagElement(figureTag, { classes("found") }) {
+    listOf("Before" to before, "After" to after).forEach { (label, pages) ->
+        Div {
+            P(attrs = { classes("found-label") }) { Text(label) }
+            Ol {
+                pages.forEachIndexed { index, page ->
+                    Li(attrs = {
+                        attr("value", page.place.toString())
+                        if (page.answers) classes("is-answer")
+                        if (index > 0 && page.place > pages[index - 1].place + 1) classes("is-later")
+                    }) { Text(page.title) }
+                }
+            }
+        }
+    }
+    TagElement(captionTag, null) { Text(caption) }
+}
+
 private const val POST_CODE = "post-code"

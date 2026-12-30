@@ -62,6 +62,20 @@ object Posts {
         ),
     )
 
+    val memoryExam = Post(
+        slug = "memory-exam",
+        title = "My assistant knew the answer. It just couldn’t find it.",
+        summary = "Buddy has more than 1,600 pages of memory, so it got an exam with 24 questions. " +
+            "The fix that looked right helped nothing. A much smaller one found all 24.",
+        date = "2026-12-31",
+        minutes = 4,
+        cover = PanePicture(
+            "${PATH}img/memory-exam-shelf.webp",
+            "Pixel drawing: a robot looks for a page, and the right one glows behind it",
+            1600, 800,
+        ),
+    )
+
     /** Newest first. */
-    val all = listOf(selfRepair)
+    val all = listOf(memoryExam, selfRepair)
 }
