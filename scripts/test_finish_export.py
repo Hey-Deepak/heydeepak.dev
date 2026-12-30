@@ -10,8 +10,10 @@ FILM_HEAD = f'<link href="/film/film.css" rel="stylesheet">{BOOT}<script type="m
 
 
 class FinishExportTest(unittest.TestCase):
-    def _site(self, folder, script="say('hi')"):
+    def _site(self, folder, script="say('hi')", app="run()"):
         site = Path(folder)
+        (site / "heydeepak.js").write_text(app, encoding="utf-8")
+        (site / "site.css").write_text("body {}", encoding="utf-8")
         (site / "film").mkdir(parents=True)
         (site / "film" / "home.js").write_text(script, encoding="utf-8")
         (site / "index.html").write_text(f"<head>{FILM_HEAD}</head><body>Hi{APP}</body>", encoding="utf-8")
@@ -21,13 +23,25 @@ class FinishExportTest(unittest.TestCase):
     def test_only_film_pages_lose_the_app(self):
         with tempfile.TemporaryDirectory() as d:
             site = self._site(d)
-            terminal = (site / "terminal.html").read_text(encoding="utf-8")
             self.assertEqual(finish(site), 1)
             home = (site / "index.html").read_text(encoding="utf-8")
             self.assertNotIn("heydeepak.js", home)
             self.assertNotIn("_kobwebIsExporting", home)
             self.assertIn("Hi", home)
-            self.assertEqual((site / "terminal.html").read_text(encoding="utf-8"), terminal)
+            terminal = (site / "terminal.html").read_text(encoding="utf-8")
+            self.assertIn("_kobwebIsExporting", terminal)
+            self.assertRegex(terminal, r'src="/heydeepak\.js\?v=[0-9a-f]{8}"')
+            self.assertRegex(terminal, r'href="/site\.css\?v=[0-9a-f]{8}"')
+
+    def test_a_new_app_gets_a_new_address(self):
+        pages = []
+        for app in ("run()", "run()", "run('new')"):
+            with tempfile.TemporaryDirectory() as d:
+                site = self._site(d, app=app)
+                finish(site)
+                pages.append((site / "terminal.html").read_text(encoding="utf-8"))
+        self.assertEqual(pages[0], pages[1])
+        self.assertNotEqual(pages[0], pages[2])
 
     def test_the_folder_name_follows_the_content(self):
         names = []

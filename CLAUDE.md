@@ -12,6 +12,7 @@ Two kinds of pages:
   add the moving letters, Buddy and the field to ask in. All text must be there without the scripts.
   They don't load the app: `scripts/finish_export.py` takes it out and names the film folder after its content.
 - **App pages** (`/terminal`, `/heybuddy/`): the Compose app with `public/site.css`. `/terminal` is the home page from before the film.
+  Browsers keep both files for 4 hours, so the same script puts a stamp of their content into their address.
 
 ## Commands
 

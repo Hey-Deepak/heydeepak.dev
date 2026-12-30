@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The export's last step. A page of the film is plain HTML with a small script of its own, so the app goes out of it.
-And the film's folder gets a name made from its content, so that after a deploy no browser mixes old and new files."""
+And the film's folder and the app's files get an address made from their content, so that after a deploy no browser mixes
+old and new files."""
 from __future__ import annotations
 
 import hashlib
@@ -9,6 +10,8 @@ import sys
 from pathlib import Path
 
 FILM = "film"
+# Browsers keep these for hours, and an old app shows a new page as one that doesn't exist.
+APP_FILES = ("heydeepak.js", "site.css")
 APP = re.compile(r'\s*<script\b[^>]*\bsrc="/heydeepak\.js"[^>]*></script>')
 # The app's boot script hides text until the app takes over, which it never does on these pages.
 BOOT = re.compile(r"\s*<script>if \(!location\.search\.includes\('_kobwebIsExporting'\)\).*?</script>", re.DOTALL)
@@ -27,9 +30,15 @@ def without_app(html: str) -> str:
     return html
 
 
-def stamp(folder: Path) -> str:
+def with_stamps(html: str, site: Path) -> str:
+    for name in APP_FILES:
+        html = html.replace(f'"/{name}"', f'"/{name}?v={stamp(site / name)}"')
+    return html
+
+
+def stamp(*files: Path) -> str:
     digest = hashlib.sha256()
-    for file in sorted(folder.iterdir()):
+    for file in sorted(files):
         digest.update(file.name.encode() + b"\0" + file.read_bytes())
     return digest.hexdigest()[:8]
 
@@ -39,12 +48,18 @@ def finish(site: Path) -> int:
     folder = site / FILM
     if not folder.is_dir():
         raise ValueError(f"{folder} is missing; export the site first")
-    name = f"{FILM}-{stamp(folder)}"
-    pages = {page: html for page in site.rglob("*.html") if is_film_page(html := page.read_text(encoding="utf-8"))}
-    for page, html in pages.items():
-        page.write_text(without_app(html).replace(f'"/{FILM}/', f'"/{name}/'), encoding="utf-8")
+    name = f"{FILM}-{stamp(*folder.iterdir())}"
+    film_pages = 0
+    for page in site.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        if is_film_page(html):
+            film_pages += 1
+            html = without_app(html).replace(f'"/{FILM}/', f'"/{name}/')
+        else:
+            html = with_stamps(html, site)
+        page.write_text(html, encoding="utf-8")
     folder.rename(site / name)
-    return len(pages)
+    return film_pages
 
 
 if __name__ == "__main__":
