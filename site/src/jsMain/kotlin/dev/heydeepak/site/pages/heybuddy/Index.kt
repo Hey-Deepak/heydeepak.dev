@@ -6,6 +6,7 @@ import dev.heydeepak.site.*
 import dev.heydeepak.site.components.Cursor
 import dev.heydeepak.site.components.Icon
 import dev.heydeepak.site.components.SvgIcon
+import dev.heydeepak.site.components.WithCode
 import org.jetbrains.compose.web.dom.*
 import org.jetbrains.compose.web.dom.ElementBuilder
 import org.jetbrains.compose.web.dom.TagElement
@@ -320,14 +321,6 @@ private fun PageFooter() {
             P(attrs = { classes("hb-foot-note") }) { Text(HeyBuddy.PRIVACY_NOTE) }
             P(attrs = { classes("hb-foot-note") }) { Text(HeyBuddy.DISCLAIMER) }
         }
-    }
-}
-
-/** Plain text where `backticked` parts are drawn as code. */
-@Composable
-private fun WithCode(text: String) {
-    text.split('`').forEachIndexed { index, part ->
-        if (index % 2 == 1) Code(attrs = { classes("hb-inline-code") }) { Text(part) } else Text(part)
     }
 }
 

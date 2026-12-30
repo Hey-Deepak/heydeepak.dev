@@ -8,7 +8,7 @@ from unittest import mock
 
 from check_site import (BUILT_IN, attribute_texts, canonical_hrefs, check_link, forbidden_patterns, main,
                         find_forbidden, json_ld_person, link_ok, load_patterns, missing_required, missing_seo,
-                        page_problems, page_text)
+                        page_problems, page_text, unlisted_articles)
 
 
 class CheckSiteTest(unittest.TestCase):
@@ -182,6 +182,17 @@ class CheckSiteTest(unittest.TestCase):
             index = site / "index.html"
             index.write_text(index.read_text() + "<svg><title>icon</title></svg>", encoding="utf-8")
             self.assertNotIn("title != og:title", missing_seo(site))
+
+    def test_an_article_must_be_in_the_sitemap_and_the_feed(self):
+        with tempfile.TemporaryDirectory() as d:
+            articles = Path(d) / "articles"
+            articles.mkdir()
+            for name in ("index.html", "one.html", "one-more.html"):
+                (articles / name).write_text("<p>text</p>", encoding="utf-8")
+            (Path(d) / "sitemap.xml").write_text("<loc>https://heydeepak.dev/articles/one</loc>"
+                                                 "<loc>https://heydeepak.dev/articles/one-more</loc>", encoding="utf-8")
+            (Path(d) / "feed.xml").write_text("<link>https://heydeepak.dev/articles/one-more</link>", encoding="utf-8")
+            self.assertEqual(unlisted_articles(Path(d)), ["one is not in feed.xml"])
 
 
 if __name__ == "__main__":

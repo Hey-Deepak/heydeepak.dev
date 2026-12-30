@@ -4,14 +4,12 @@ import androidx.compose.runtime.*
 import dev.heydeepak.site.*
 import org.jetbrains.compose.web.attributes.AttrsScope
 import org.jetbrains.compose.web.dom.*
-import kotlin.math.roundToInt
 
 private const val HERO_TITLE_ID = "hero-title"
 private const val TAG_SEPARATOR = " · "
 private const val ART_FILL = '█'
 // The longest SDK name ("React Native"), so the versions line up.
 private const val SDK_NAME_COLUMNS = 12
-private const val METER_CELLS = 20
 private const val CORE_COLUMNS = 22
 private const val NARROW_CORE_COLUMNS = 20
 private const val CORE_RULE_COLUMNS = 15
@@ -295,10 +293,9 @@ private fun shippedTogether(): String {
 /** Keys are drawn by CSS (`data-key`), so each value + label reads as one sentence in the page text. */
 private fun AttrsScope<*>.factKey(key: String) = attr("data-key", key)
 
-/** `./ship --all-sdks --core shared`: the map, then the release and commit proof (the heading is the title line). */
+/** `./ship --all-sdks --core shared`: the map, then the release proof and the 3.x line (the heading is the title line). */
 @Composable
 fun ShipOutput(map: Reveal) {
-    val filled = (COMMIT_SHARE_PERCENT * METER_CELLS / 100.0).roundToInt()
     val releases = proofStats.first()
     ShipMap(map)
     Ul(attrs = { classes("pane-facts") }) {
@@ -307,46 +304,23 @@ fun ShipOutput(map: Reveal) {
             Text(" ")
             Span(attrs = { classes("nf-label") }) { Text(releases.label) }
         }
-        Li(attrs = { classes("nf-line", "nf-stat", "nf-commits"); factKey("commits") }) {
-            Span(attrs = { classes("nf-num") }) { Text("$COMMIT_SHARE_PERCENT%") }
-            Text(" ")
-            Span(attrs = { classes("nf-label") }) {
-                Span(attrs = { classes("meter"); attr("aria-hidden", "true") }) {
-                    Span(attrs = { classes("meter-fill") }) { Text("█".repeat(filled)) }
-                    Span(attrs = { classes("meter-empty") }) { Text("░".repeat(METER_CELLS - filled)) }
-                }
-                Text(" $COMMIT_SHARE_LABEL")
-            }
-        }
         Li(attrs = { classes("nf-line"); factKey("3.x") }) { Span(attrs = { classes("nf-text") }) { Text(KOTLIN_3X_LINE) } }
     }
 }
 
-/** `cat agents.md`: rusty's numbers set large, then the voice-agent work. */
+/** `cat agents.md`: the software factory, then the voice-agent work. */
 @Composable
 fun AgentsOutput() {
     Div(attrs = { classes("agents-out") }) {
         var row = 0
         P(attrs = { classes("md-h"); streamRow(row++) }) {
             Span(attrs = { classes("md-mark"); attr("aria-hidden", "true") }) { Text("# ") }
-            Text(Rusty.NAME)
+            Text(Factory.NAME)
         }
-        P(attrs = { classes("md-p"); streamRow(row++) }) { Text(Rusty.WHAT) }
-        Ul(attrs = { classes("big-counts"); streamRow(row++) }) {
-            Rusty.counts.forEach { (count, label) ->
-                Li {
-                    Span(attrs = { classes("nf-num") }) { Text(count) }
-                    Text(" ")
-                    Span(attrs = { classes("big-label") }) { Text(label) }
-                }
-            }
-        }
-        P(attrs = { classes("md-p"); streamRow(row++) }) { Text("and ${Rusty.WIKI}.") }
-        P(attrs = { classes("md-p"); streamRow(row++) }) {
-            Text(Rusty.ADOPTION_LEAD)
-            Span(attrs = { classes("num-inline") }) { Text(Rusty.ADOPTION_PRS) }
-            Text(Rusty.ADOPTION_TAIL)
-        }
+        P(attrs = { classes("md-p"); streamRow(row++) }) { Text("${Factory.WHAT}.") }
+        P(attrs = { classes("md-p"); streamRow(row++) }) { Text(Factory.APPROVAL) }
+        P(attrs = { classes("md-p"); streamRow(row++) }) { Text(Factory.ROLES) }
+        P(attrs = { classes("md-p"); streamRow(row++) }) { Text(Factory.PRIVATE) }
         P(attrs = { classes("md-h"); streamRow(row++) }) {
             Span(attrs = { classes("md-mark"); attr("aria-hidden", "true") }) { Text("# ") }
             Text("voice agents")

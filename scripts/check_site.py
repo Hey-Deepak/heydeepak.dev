@@ -281,6 +281,19 @@ def missing_seo(site_dir: Path) -> list[str]:
     return problems
 
 
+def unlisted_articles(site_dir: Path) -> list[str]:
+    """Articles nobody can find: each page in articles/ belongs in the sitemap and in the feed."""
+    problems = []
+    listings = {name: (site_dir / name).read_text(encoding="utf-8") if (site_dir / name).is_file() else ""
+                for name in ("sitemap.xml", "feed.xml")}
+    for page in sorted((site_dir / "articles").glob("*.html")):
+        if page.stem == "index":
+            continue
+        url = f"{CANONICAL_HREF}articles/{page.stem}<"
+        problems += [f"{page.stem} is not in {name}" for name, text in listings.items() if url not in text]
+    return problems
+
+
 def forbidden_patterns() -> list[re.Pattern]:
     return BUILT_IN + load_patterns(HERE / "forbidden-text.txt")
 
@@ -342,6 +355,7 @@ def main(argv: list[str]) -> int:
         fails.append("FAIL file: index.html")
 
     fails += [f"FAIL seo: {problem}" for problem in missing_seo(site)]
+    fails += [f"FAIL article: {problem}" for problem in unlisted_articles(site)]
 
     for name in args.require_file:
         if not (site / name).is_file():
