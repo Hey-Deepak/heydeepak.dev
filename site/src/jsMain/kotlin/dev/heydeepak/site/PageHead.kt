@@ -4,8 +4,8 @@ import kotlinx.browser.document
 import org.w3c.dom.Element
 
 /** What a page puts in the head instead of the home page's title, description, social tags and canonical. */
-/** [image] is an absolute URL of a 1200x630 share picture; null keeps a text-only card. */
-class PageHead(val title: String, val description: String, val url: String, val image: String? = null)
+/** [image] is an absolute URL of a 1200x630 share picture; null keeps a text-only card. [jsonLd] describes the page to search engines. */
+class PageHead(val title: String, val description: String, val url: String, val image: String? = null, val jsonLd: String? = null)
 
 // The site-wide head carries the employer (Person JSON-LD) and og.png (the role line); a page with its own head drops them.
 private val HOME_ONLY_HEAD = listOf(
@@ -46,6 +46,12 @@ fun applyPageHead(page: PageHead): () -> Unit {
             meta.setAttribute(attribute, name)
             meta.setAttribute("content", value)
             head.appendChild(meta)
+        }
+    } + listOfNotNull(page.jsonLd).map { data ->
+        document.createElement("script").also { script ->
+            script.setAttribute("type", "application/ld+json")
+            script.textContent = data
+            head.appendChild(script)
         }
     }
     return {

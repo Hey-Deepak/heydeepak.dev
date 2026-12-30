@@ -36,13 +36,13 @@ const val LAST_LOGIN = "Last login: today on heydeepak.dev"
 
 const val HERO_NAME = "Deepak Choudhary"
 const val HERO_TAG = "MOBILE · REAL-TIME VIDEO & VOICE · AI AGENTS"
-// Two parts so a wrapped headline breaks after "SDKs" (resume: leads the 4 client SDKs; built rusty and Buddy).
+// Two parts so a wrapped headline breaks after "SDKs" (resume: leads the 4 client SDKs; built the team's agent plugin and Buddy).
 const val HERO_HEADLINE_LEAD = "I lead mobile SDKs"
 const val HERO_HEADLINE_TAIL = "and build AI-agent tools."
 const val HERO_PITCH = "6+ years in mobile (Android). I lead VideoSDK’s 4 client SDKs — Android, iOS, Flutter and " +
     "React Native — on one shared core, and build AI-agent tools for the SDK team."
 
-const val LAST_UPDATED = "2026-11-25"
+const val LAST_UPDATED = "2026-12-30"
 
 const val PHOTO_SRC = "/photo.jpg"
 const val PHOTO_ALT = "Deepak Choudhary"
@@ -76,15 +76,14 @@ const val SHARED_CORE_TITLE = "Four SDKs, one shared core."
 /** The `sdk` pane's 3.x line, from the Android 3.x case study. */
 const val KOTLIN_3X_LINE = "Kotlin-only 3.x API: 13.6k lines of Java interop removed"
 
-/** rusty, the SDK team's Claude Code plugin (resume, ledger L-011); the career point is built from these. */
-object Rusty {
-    const val NAME = "rusty"
-    const val WHAT = "the SDK team’s Claude Code plugin"
-    val counts = listOf("13" to "agents", "18" to "commands", "7" to "hooks")
-    const val WIKI = "a 70-page wiki"
-    const val ADOPTION_LEAD = "4 engineers merged "
-    const val ADOPTION_PRS = "103"
-    const val ADOPTION_TAIL = " PRs into it in its first 4 weeks."
+/** The team's Claude Code plugin, worded like the LinkedIn Projects entry: never its name, team size or counts. */
+object Factory {
+    const val NAME = "Software factory for my team"
+    const val WHAT = "Claude Code plugin"
+    const val APPROVAL = "A person approves the plan before anything is built."
+    const val ROLES = "Then agents do the work: an architect, one builder per platform, a reviewer, a tester and a " +
+        "release manager, run by a boss agent that does none of it."
+    const val PRIVATE = "It’s private to my team, so there’s no public link."
 }
 
 const val VOICE_AGENTS_LINE = "Added AI voice-agent support to the shared core and Android SDK."
@@ -98,10 +97,6 @@ val proofStats = listOf(
     Stat("reach", "3M+", "shoppers reached (Ubuy)"),
     Stat("uptime", "6+", "years in mobile (Android)"),
 )
-
-// Share of the commits in those 22 Android releases (resume: "wrote 91% of their commits").
-const val COMMIT_SHARE_PERCENT = 91
-const val COMMIT_SHARE_LABEL = "of the Android SDK release commits are mine"
 
 /** How a note reads in the `git show` diff: unchanged context, a real "before" the resume states, or added work. */
 enum class DiffKind { CONTEXT, REMOVED, ADDED }
@@ -147,7 +142,7 @@ val caseStudies = listOf(
             ),
             Note(
                 "result",
-                "22 Android SDK releases in 11 months (1.0 → 3.0), 91% of their commits mine.",
+                "22 Android SDK releases in 11 months (1.0 → 3.0).",
                 DiffKind.ADDED,
             ),
         ),
@@ -203,8 +198,8 @@ val careerLog = listOf(
             "Lead the Android, iOS, Flutter and React Native SDKs: plan work, review and merge PRs, run releases, " +
                 "own enterprise escalations.",
             VOICE_AGENTS_LINE,
-            "Built ${Rusty.NAME}, ${Rusty.WHAT} (" + Rusty.counts.joinToString(", ") { "${it.first} ${it.second}" } +
-                ", ${Rusty.WIKI}). ${Rusty.ADOPTION_LEAD}${Rusty.ADOPTION_PRS}${Rusty.ADOPTION_TAIL}",
+            "Built the software factory my team uses: a ${Factory.WHAT} where a person approves the plan " +
+                "before anything is built.",
         ),
     ),
     Job("2024.05", "The Streamliners", STREAMLINERS_URL, "Sr Android Engineer (SDE-2)", "May 2024 – Feb 2025"),
@@ -270,8 +265,8 @@ class HeroCard(val title: String, val line: String, val status: CardStatus, val 
 val heroCards = listOf(
     // Resume: Android 3.0, iOS 4.0, Flutter 5.0 and RN 2.0 shipped the same day.
     HeroCard(SHARED_CORE_TITLE.removeSuffix("."), "$SHARED_CORE_SHIPPED the same day", CardStatus.SHIPPED, "ship"),
-    // In use: 4 engineers merged 103 PRs into it in its first 4 weeks.
-    HeroCard(Rusty.NAME, Rusty.WHAT, CardStatus.IN_USE, "agents"),
+    // In use: the team runs it.
+    HeroCard(Factory.NAME, Factory.WHAT, CardStatus.IN_USE, "agents"),
     // Cut from BuddyInfo.ONE_LINE; "running" is its project status.
     HeroCard(buddyProject.name, "runs AI agents on your PC", CardStatus.RUNNING, "buddy"),
 )

@@ -49,6 +49,7 @@ kobweb {
             scriptAttributes.put("defer", "")
             head.add {
                 link(rel = "canonical", href = SiteMeta.URL)
+                link(rel = "alternate", href = "/feed.xml") { attributes["type"] = "application/rss+xml"; attributes["title"] = "Articles by Deepak Choudhary" }
                 meta { attributes["property"] = "og:type"; content = "website" }
                 meta { attributes["property"] = "og:title"; content = SiteMeta.TITLE }
                 meta { attributes["property"] = "og:description"; content = SiteMeta.DESCRIPTION }

@@ -19,6 +19,7 @@ private const val TRANSCRIPT_END_ID = "transcript-end"
 
 private const val CMD_WHOAMI = "whoami"
 private const val CMD_MOTD = "cat /etc/motd"
+private const val CMD_ARTICLES = "articles"
 private const val CMD_HELP = "help"
 private const val CMD_CLEAR = "clear"
 private const val CMD_ALL = "all"
@@ -43,8 +44,8 @@ class SectionCommand(
 }
 
 val sectionCommands = listOf(
-    SectionCommand(SiteSection.SHIP, "./ship --all-sdks --core shared", "4 SDKs on one shared core: the map, releases, commits", listOf("agents", "buddy", "work"), listOf("sdk", "./ship")),
-    SectionCommand(SiteSection.AGENTS, "cat agents.md", "rusty, the SDK team’s Claude Code plugin, and voice agents", listOf("buddy", "career", "work"), listOf("rusty")),
+    SectionCommand(SiteSection.SHIP, "./ship --all-sdks --core shared", "4 SDKs on one shared core: the map, releases, the 3.x API", listOf("agents", "buddy", "work"), listOf("sdk", "./ship")),
+    SectionCommand(SiteSection.AGENTS, "cat agents.md", "the software factory for my team (a Claude Code plugin), and voice agents", listOf("buddy", "career", "work"), listOf("factory")),
     SectionCommand(SiteSection.BUDDY, "man buddy", "what Buddy is and does, with its live buddy ps", listOf("buddy demo", "buddy screenshots", "buddy build"), listOf("buddy", "buddy --help", "buddy ps")),
     SectionCommand(SiteSection.BUDDY_DEMO, "buddy demo", "a sample Buddy session, replayed", listOf("buddy screenshots", "buddy build", "buddy")),
     SectionCommand(SiteSection.BUDDY_SCREENSHOTS, "buddy screenshots", "Buddy’s real screens, on sample data", listOf("buddy build", "buddy demo", "buddy"), listOf("screenshots", "buddy shots")),
@@ -67,13 +68,14 @@ val linkCommands = listOf(
     LinkCommand("linkedin", Profile.LINKEDIN, "linkedin.com/in/hey-deepak"),
     LinkCommand("github", Profile.GITHUB, "github.com/Hey-Deepak"),
     LinkCommand("medium", Profile.MEDIUM, "medium.com/@HeyDeepak"),
+    LinkCommand(CMD_ARTICLES, Posts.PATH, "heydeepak.dev/articles", newTab = false),
 )
 
 /** The chips under the prompt: the site's nav. */
-val chipCommands = listOf("ship", "agents", "buddy", "projects", "work", "career", "contact", "help", CMD_ALL)
+val chipCommands = listOf("ship", "agents", "buddy", "projects", CMD_ARTICLES, "work", "career", "contact", "help", CMD_ALL)
 
 private const val ALL_HELP = "run every section, in order"
-private val chipHelp = mapOf(CMD_HELP to "every command", CMD_ALL to ALL_HELP)
+private val chipHelp = mapOf(CMD_HELP to "every command", CMD_ALL to ALL_HELP, CMD_ARTICLES to "notes from building my own assistant")
 private val WHITESPACE = Regex("\\s+")
 
 fun commandFor(section: SiteSection) = sectionCommands.first { it.section == section }
@@ -493,6 +495,7 @@ private class MotdRow(val key: String, val text: String, val go: List<CmdItem>)
 @Composable
 private fun MotdOutput(shell: ShellState, reveal: Reveal) {
     val rows = listOf(
+        MotdRow(CMD_ARTICLES, "new: ${Posts.all.first().title}", listOf(CmdItem(CMD_ARTICLES, "read"))),
         // whoami's Buddy card opens man buddy; its sub-commands sit here.
         MotdRow(
             "buddy",

@@ -9,7 +9,7 @@ Kotlin 2.4.10, Kobweb 0.25.1 (Compose HTML), static export. Design: Buddy "Termi
 ## Commands
 
 - Export: `./scripts/export.sh` (output in `site/.kobweb/site`)
-- Preview: `python3 -m http.server 8100 --bind 127.0.0.1 -d site/.kobweb/site`
+- Preview: `python3 scripts/preview.py` (http://127.0.0.1:8100)
 - Dev server: `./gradlew :site:kobwebStart -t`, stop with `./gradlew :site:kobwebStop`
 - Checks: `python3 scripts/check_site.py site/.kobweb/site` (add `--links` to check external links)
 - Unit tests: `python3 -m unittest discover -s scripts`
@@ -27,13 +27,24 @@ Kotlin root: `site/src/jsMain/kotlin/dev/heydeepak/site/`. Static files: `site/s
 - No employer detail beyond the resume.
 - Wording follows resume v9: "one shared core"; Rust never goes in a title or the headline.
 - Unreleased work means things like the 4.x API.
+- Articles (`/articles/`) are the exception to "only what the resume says": they stand on his own finished, measured work.
+  Every other rule here holds for them too.
 - The resume PDF is never committed (`*.pdf` is gitignored); it is served from a GitHub Release asset.
+
+## Articles
+
+- One article is one entry in `Posts.kt` (newest first), one page `pages/articles/<Name>.kt`, and one item each in
+  `sitemap.xml` and `feed.xml`. The file name gives the route (`SelfRepair` → `/articles/self-repair`) and must equal `slug`.
+- Pictures go in `public/articles/img/<slug>-<name>.webp`, never in `public/articles/<slug>/`: a folder with a page's name
+  hides that page on GitHub Pages. Each article has a share picture, `<slug>-share.jpg`, 1200x630.
+- The parts to write with are in `components/Pager.kt`. Preview with `python3 scripts/preview.py`: a plain file server
+  doesn't find pages without `.html`, GitHub Pages does.
 
 ## Updating the site (every change follows this loop)
 
 The request may come as "update my website", `/website ...` or a Buddy-launched session.
 
-1. **Edit.** Dispatch the `website-builder` subagent with the job: Audit, Sync, Add a case study, or the specific edit.
+1. **Edit.** Dispatch the `website-builder` subagent with the job: Audit, Sync, Add a case study, Article, Design pass, or the specific edit.
    - It edits only the working tree and returns its changes, the check output and any decisions.
    - Put each decision to the user, one at a time.
 2. **Preview.** Run `./scripts/export.sh`, serve the site on 8100, and screenshot it at 1440 and 375 px wide. Show the user.
