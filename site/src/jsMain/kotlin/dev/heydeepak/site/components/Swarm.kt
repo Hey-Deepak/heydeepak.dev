@@ -160,7 +160,7 @@ private val roster = listOf(
     AgentSpec(SwarmNames.SIMPLIFY, "--blue"),
     AgentSpec(SwarmNames.claude("pitch"), "--teal"),
     AgentSpec(SwarmNames.claude("stats"), "--amber"),
-    AgentSpec(SwarmNames.claude("cards"), "--purple"),
+    AgentSpec(SwarmNames.claude("panes"), "--purple"),
     AgentSpec(SwarmNames.claude("motd"), "--blue"),
     AgentSpec(SwarmNames.CLAUDE, "--green", labelled = false),
     AgentSpec(SwarmNames.CLAUDE, "--amber", labelled = false),
@@ -184,17 +184,15 @@ private const val BOOT = ".entry.is-boot"
 
 /**
  * The first screen in reading order; several agents work at once, but one agent holds one block at a
- * time (so a name never shows on two cursors). Cards come after the stats unless they sit beside the pitch.
+ * time (so a name never shows on two cursors). Panes come after the stats unless they sit beside the pitch.
  */
 private fun bootPlan(wideHero: Boolean): List<BootStep> {
-    val cardsAt = if (wideHero) listOf(4350, 5000, 5650) else listOf(6300, 6650, 7050)
-    val motdAt = if (wideHero) 6750 else 7500
-    // Side by side the cards overlap in time, so three agents share them; stacked, they follow each other.
-    val cardAgents = listOf(
-        SwarmNames.claude("cards") to "building the cards",
-        (if (wideHero) SwarmNames.SIMPLIFY to "tidying the cards" else SwarmNames.DESIGNER to "placing the cards"),
-        SwarmNames.claude("cards") to "building the cards",
-    )
+    val panesAt = if (wideHero) listOf(4350, 5000, 5650, 6200) else listOf(6300, 6650, 7050, 7450)
+    val motdAt = if (wideHero) 6750 else 7900
+    // Side by side the panes overlap in time, so agents take turns; stacked, they follow each other.
+    val building = SwarmNames.claude("panes") to "splitting the panes"
+    val placing = if (wideHero) SwarmNames.SIMPLIFY to "tidying the panes" else SwarmNames.DESIGNER to "placing the panes"
+    val paneAgents = listOf(building, placing, building, placing)
     return listOf(
         BootStep("$BOOT .last-login", Kind.TYPE, SwarmNames.BUDDY, "starting the session", 200, 450),
         BootStep("$BOOT:nth-child(2) > .prompt", Kind.TYPE, SwarmNames.BUDDY, "running whoami", 950, 380, 200),
@@ -207,8 +205,8 @@ private fun bootPlan(wideHero: Boolean): List<BootStep> {
         BootStep("$BOOT .hero-pitch", Kind.TYPE, SwarmNames.claude("pitch"), "writing the pitch", 3950, 1700),
         BootStep("$BOOT .actions", Kind.KIDS, SwarmNames.DESIGNER, "placing the buttons", 5150, 650),
         BootStep("$BOOT .hero-stats", Kind.KIDS, SwarmNames.claude("stats"), "setting the stats", 5750, 850),
-    ) + cardsAt.mapIndexed { index, at ->
-        val (agent, action) = cardAgents[index]
+    ) + panesAt.mapIndexed { index, at ->
+        val (agent, action) = paneAgents[index]
         BootStep("$BOOT .hero-cards > li:nth-child(${index + 1})", Kind.SETTLE, agent, action, at, 450)
     } + listOf(
         BootStep("$BOOT:nth-child(3) > .prompt", Kind.TYPE, SwarmNames.BUDDY, "running motd", motdAt, 450, 200),

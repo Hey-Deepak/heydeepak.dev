@@ -36,7 +36,8 @@ Kotlin root: `site/src/jsMain/kotlin/dev/heydeepak/site/`. Static files: `site/s
 - One article is one entry in `Posts.kt` (newest first), one page `pages/articles/<Name>.kt`, and one item each in
   `sitemap.xml` and `feed.xml`. The file name gives the route (`SelfRepair` → `/articles/self-repair`) and must equal `slug`.
 - Pictures go in `public/articles/img/<slug>-<name>.webp`, never in `public/articles/<slug>/`: a folder with a page's name
-  hides that page on GitHub Pages. Each article has a share picture, `<slug>-share.jpg`, 1200x630.
+  hides that page on GitHub Pages. Each article has a share picture, `<slug>-share.jpg`, 1200x630,
+  and a `cover`, which the home page shows while that article is the newest.
 - The parts to write with are in `components/Pager.kt`. Preview with `python3 scripts/preview.py`: a plain file server
   doesn't find pages without `.html`, GitHub Pages does.
 

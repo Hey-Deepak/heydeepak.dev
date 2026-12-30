@@ -7,9 +7,16 @@ private const val SITE = "https://heydeepak.dev"
 /**
  * One article. Its text is the page `pages/articles/<Name>.kt`, whose file name gives the route: [slug] must match it.
  * [date] is ISO. A new one also goes into sitemap.xml and feed.xml (check_site.py fails when it's missing there) and
- * needs its share picture, `articles/img/<slug>-share.jpg`, 1200x630.
+ * needs its share picture, `articles/img/<slug>-share.jpg`, 1200x630. The home page shows the newest one's [cover].
  */
-class Post(val slug: String, val title: String, val summary: String, val date: String, val minutes: Int) {
+class Post(
+    val slug: String,
+    val title: String,
+    val summary: String,
+    val date: String,
+    val minutes: Int,
+    val cover: PanePicture,
+) {
     val path get() = "${Posts.PATH}$slug"
     val file get() = "$slug.md"
 
@@ -48,6 +55,11 @@ object Posts {
             "This is how it works, what went wrong, and what you can copy.",
         date = "2026-12-30",
         minutes = 4,
+        cover = PanePicture(
+            "${PATH}img/self-repair-night.webp",
+            "Pixel drawing: a person asleep in bed, and a phone with a cracked screen on the table",
+            1600, 800,
+        ),
     )
 
     /** Newest first. */
