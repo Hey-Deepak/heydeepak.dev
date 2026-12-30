@@ -11,3 +11,4 @@ CHROME="${KOBWEB_EXPORT_BROWSER_PATH:-/Applications/Google Chrome.app/Contents/M
   "-Pkobweb.export.browserPath=$CHROME"
 # Export boots a temporary Kobweb server; don't leave it running.
 ./gradlew :site:kobwebStop
+python3 scripts/finish_export.py site/.kobweb/site

@@ -7,6 +7,13 @@
     <description>Notes from building my own AI assistant: what I tried, what broke, and what the numbers said.</description>
     <language>en</language>
     <item>
+      <title>My assistant knew the answer. It just couldn’t find it.</title>
+      <link>https://heydeepak.dev/articles/memory-exam</link>
+      <guid>https://heydeepak.dev/articles/memory-exam</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0530</pubDate>
+      <description>Buddy has more than 1,600 pages of memory, so it got an exam with 24 questions. The fix that looked right helped nothing. A much smaller one found all 24.</description>
+    </item>
+    <item>
       <title>I went to bed and told my assistant to heal itself.</title>
       <link>https://heydeepak.dev/articles/self-repair</link>
       <guid>https://heydeepak.dev/articles/self-repair</guid>

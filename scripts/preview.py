@@ -18,5 +18,9 @@ class PagesHandler(SimpleHTTPRequestHandler):
         return str(page if not file.exists() and page.is_file() else file)
 
 
+class PagesServer(ThreadingHTTPServer):
+    request_queue_size = 64  # with the default 5, a page that loads many files at once gets refused some of them
+
+
 if __name__ == "__main__":
-    ThreadingHTTPServer(("127.0.0.1", PORT), PagesHandler).serve_forever()
+    PagesServer(("127.0.0.1", PORT), PagesHandler).serve_forever()

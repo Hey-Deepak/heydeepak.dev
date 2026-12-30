@@ -3,14 +3,15 @@ package dev.heydeepak.site
 import androidx.compose.runtime.*
 import com.varabyte.kobweb.core.init.InitKobweb
 import com.varabyte.kobweb.core.init.InitKobwebContext
-import dev.heydeepak.site.components.Cursor
-import kotlinx.browser.document
-import kotlinx.browser.window
+import dev.heydeepak.site.components.*
 import org.jetbrains.compose.web.dom.*
 
-// Shown in the exported 404.html until the app takes over and swaps in the real path.
-private const val EXPORT_PLACEHOLDER_PATH = "/this-page"
-private const val NOT_FOUND_TITLE = "No such page · Deepak Choudhary"
+private val notFoundHead = PageHead(
+    title = "No such page · $HERO_NAME",
+    description = "This page isn’t here.",
+    url = "https://heydeepak.dev/404.html",
+)
+private val opening = Opening("no", "I looked everywhere. This page isn’t here. But these are.")
 
 @InitKobweb
 fun initRouter(ctx: InitKobwebContext) {
@@ -19,23 +20,16 @@ fun initRouter(ctx: InitKobwebContext) {
     ctx.router.registerRedirect("/index", "/")
 }
 
+/** Exported as 404.html. film/page.js fills in the address that was asked for. */
 @Composable
 private fun NotFoundPage() {
-    val path = remember { if (isExporting()) EXPORT_PLACEHOLDER_PATH else window.location.pathname }
-    LaunchedEffect(Unit) { document.title = NOT_FOUND_TITLE }
-    Main(attrs = { classes("wrap", "nf") }) {
-        H1(attrs = { classes("sr-only") }) { Text("404: no such page") }
-        Div(attrs = { classes("t-line") }) {
-            Span(attrs = { classes("prompt-sign") }) { Text("$") }
-            Text(" cd $path")
-        }
-        Div(attrs = { classes("t-line", "t-out") }) { Text("bash: cd: $path: No such file or directory") }
-        Div(attrs = { classes("t-line", "nf-home") }) {
-            Span(attrs = { classes("prompt-sign") }) { Text("$") }
-            Text(" ")
-            A(href = "/", attrs = { classes("nf-link") }) { Text("cd ~") }
-            Span(attrs = { classes("t-comment") }) { Text("  # back to the home page") }
-            Cursor()
+    FilmPage(FilmScript.PAGE, notFoundHead)
+    SiteHeader()
+    Main(attrs = { id("main"); attr("data-lost", "") }) {
+        Hero(opening, title = { Lines("There’s", "nothing here.") }) {
+            MainDoor("/", "Home")
+            Door(WORK_PATH, "Work")
+            Door(Posts.PATH, "Articles")
         }
     }
 }

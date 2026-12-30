@@ -1,14 +1,22 @@
 #!/usr/bin/env bash
-# Regenerates og.png and apple-touch-icon.png from the HTML templates here, using the installed Chrome.
+# Regenerates the share pictures of the home page and the terminal, and apple-touch-icon.png, with the installed Chrome.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.."
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
-OUT=../../site/src/jsMain/resources/public
+OUT="$PWD/site/src/jsMain/resources/public"
+PORT=8102
+
+# The home page's picture imports the film's modules, which Chrome only loads over http.
+python3 -m http.server "$PORT" --bind 127.0.0.1 >/dev/null 2>&1 &
+SERVER=$!
+trap 'kill "$SERVER"' EXIT
+sleep 1
 
 shoot() { # template size output
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-    --virtual-time-budget=3000 --window-size="$2" --screenshot="$PWD/$3" "file://$PWD/$1" >/dev/null 2>&1
+  "$CHROME" --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=6000 \
+    --window-size="$2" --screenshot="$OUT/$3" "http://127.0.0.1:$PORT/scripts/og/$1" >/dev/null 2>&1
 }
 
-shoot og.html 1200,630 "$OUT/og.png"
-shoot icon.html 180,180 "$OUT/apple-touch-icon.png"
+shoot home.html 1200,630 og.png
+shoot terminal.html 1200,630 og-terminal.png
+shoot icon.html 180,180 apple-touch-icon.png

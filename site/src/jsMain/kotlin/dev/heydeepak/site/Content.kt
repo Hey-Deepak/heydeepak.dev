@@ -43,7 +43,14 @@ const val HERO_HEADLINE_LEAD = "I lead mobile SDKs"
 const val HERO_HEADLINE_TAIL = "and build AI-agent tools."
 const val HERO_PITCH = "Android, iOS, Flutter and React Native at VideoSDK, and agent tools for the SDK team."
 
-const val LAST_UPDATED = "2026-12-30"
+/** The night of 29 to 30 Dec 2026, from the article about it; the home page tells the same story. */
+object OneNight {
+    const val REPAIRS = 26
+    const val REFUSED = 17
+    const val LIVE = 6
+}
+
+const val LAST_UPDATED = "2026-12-31"
 
 const val PHOTO_SRC = "/photo.jpg"
 const val PHOTO_ALT = "Deepak Choudhary"
@@ -61,6 +68,10 @@ val heroArt = listOf(
 )
 
 class SdkRelease(val name: String, val version: String)
+
+/** Every client SDK; [ON_SHARED_CORE] of them, the mobile ones, stand on the shared core and come first. */
+val clientSdks = listOf("Android", "iOS", "Flutter", "React Native", "JavaScript", "React")
+const val ON_SHARED_CORE = 4
 
 /** The 4 SDKs on the shared core, with the majors they shipped the same day. */
 val sharedCoreReleases = listOf(
@@ -122,8 +133,8 @@ val caseStudies = listOf(
         path = "work/shared-core",
         title = "One shared core for four SDKs",
         notes = listOf(
-            Note("context", "VideoSDK ships 4 client SDKs: Android, iOS, Flutter and React Native.", DiffKind.CONTEXT),
-            Note("what I did", "Led the move of all 4 onto one shared core.", DiffKind.ADDED),
+            Note("context", "VideoSDK ships 6 client SDKs: Android, iOS, Flutter, React Native, JavaScript and React.", DiffKind.CONTEXT),
+            Note("what I did", "Led the move of the 4 mobile SDKs onto one shared core.", DiffKind.ADDED),
             Note(
                 "result",
                 "Android 3.0, iOS 4.0, Flutter 5.0 and React Native 2.0 shipped the same day (Oct 2026).",
@@ -199,7 +210,7 @@ val careerLog = listOf(
         period = "May 2025 – present",
         isCurrent = true,
         points = listOf(
-            "Lead the Android, iOS, Flutter and React Native SDKs: plan work, review and merge PRs, run releases, " +
+            "Lead 6 client SDKs (Android, iOS, Flutter, React Native, JavaScript, React): plan work, review and merge PRs, run releases, " +
                 "own enterprise escalations.",
             VOICE_AGENTS_LINE,
             "Built the software factory my team uses: a ${Factory.WHAT} where a person approves the plan " +
@@ -457,7 +468,7 @@ val recognition = listOf(
 class AboutField(val name: String, val text: String)
 
 val aboutFields = listOf(
-    AboutField("engineer", "6+ years in mobile (Android); tech lead for VideoSDK’s 4 client SDKs on one shared core"),
+    AboutField("engineer", "6+ years in mobile (Android); tech lead for VideoSDK’s 6 client SDKs, 4 of them on one shared core"),
     AboutField("educator", "co-founded FaangX; trained developers through its Kotlin Training Program"),
     AboutField("entrepreneur", "incubated under MeitY Startup Hub; now building Buddy, an AI-agent assistant"),
 )

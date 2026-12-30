@@ -9,7 +9,7 @@ import org.jetbrains.compose.web.dom.*
 fun TitleBar(swarm: Swarm? = null) {
     Header(attrs = { classes("titlebar") }) {
         swarm?.let { SwarmToggle(it) }
-        Span(attrs = { classes("titlebar-title") }) { Text("deepak@heydeepak.dev: ~") }
+        A(href = "/", attrs = { classes("titlebar-title"); attr("aria-label", "Home page") }) { Text("deepak@heydeepak.dev: ~") }
         ExternalLink(Profile.RESUME, "titlebar-resume") {
             Span(attrs = { attr("aria-hidden", "true") }) { Text("↓") }
             Text("resume.pdf")

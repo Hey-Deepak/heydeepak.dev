@@ -2,7 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://heydeepak.dev/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://heydeepak.dev/work</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://heydeepak.dev/terminal</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://heydeepak.dev/heybuddy/</loc>
@@ -10,10 +18,14 @@
   </url>
   <url>
     <loc>https://heydeepak.dev/articles/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://heydeepak.dev/articles/self-repair</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://heydeepak.dev/articles/memory-exam</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>

@@ -2,37 +2,36 @@ package dev.heydeepak.site.pages.articles
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.core.Page
+import dev.heydeepak.site.FilmPage
+import dev.heydeepak.site.FilmScript
 import dev.heydeepak.site.Posts
-import dev.heydeepak.site.components.DOT_SEP
-import dev.heydeepak.site.components.Pager
-import dev.heydeepak.site.components.PagerPrompt
-import dev.heydeepak.site.components.PostDate
+import dev.heydeepak.site.components.*
 import org.jetbrains.compose.web.dom.*
 
-/** heydeepak.dev/articles: every article, newest first. */
+/** heydeepak.dev/articles: every article, newest first, with its questions, which lead straight to their answers. */
 @Page
 @Composable
 fun ArticlesPage() {
-    Pager(Posts.head, "~/articles", "articles", back = "/", backLabel = "home") {
-        PagerPrompt("ls -t ~/articles")
-        H1(attrs = { classes("post-title") }) { Text("Articles") }
-        P(attrs = { classes("post-intro") }) { Text(Posts.INTRO) }
-        Ol(attrs = { classes("post-list") }) {
+    FilmPage(FilmScript.PAGE, Posts.head)
+    SiteHeader(Posts.PATH)
+    Main(attrs = { id("main") }) {
+        Hero(Posts.opening, title = { Text("Articles") }) {
+            Door("#newest", "Show me the newest")
+            AskMe()
+        }
+        Div(attrs = { classes("stories"); id("newest") }) {
             Posts.all.forEach { post ->
-                Li {
+                Section(attrs = { classes("story") }) {
+                    P(attrs = { classes("meta") }) { PostFacts(post) }
                     H2 { A(href = post.path) { Text(post.title) } }
                     P { Text(post.summary) }
-                    P(attrs = { classes("post-meta") }) {
-                        PostDate(post)
-                        Text("$DOT_SEP${post.minutes} min read")
+                    Ul {
+                        post.points.forEach { point ->
+                            Li { A(href = "${post.path}#${point.id}", attrs = { attr("data-short", point.short); attr("data-also", point.also) }) { Text(point.question) } }
+                        }
                     }
                 }
             }
-        }
-        P(attrs = { classes("post-end") }) {
-            Text("New articles also arrive by ")
-            A(href = Posts.FEED) { Text("RSS") }
-            Text(".")
         }
     }
 }

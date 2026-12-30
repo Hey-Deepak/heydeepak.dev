@@ -1,141 +1,139 @@
 package dev.heydeepak.site.pages
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.core.Page
 import dev.heydeepak.site.*
 import dev.heydeepak.site.components.*
-import kotlinx.browser.document
-import kotlinx.browser.window
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.web.dom.*
-import org.w3c.dom.HTMLElement
-import org.w3c.dom.events.Event
-import org.w3c.dom.events.KeyboardEvent
 
-private const val TOAST_MS = 1800L
-private const val MAIN_ID = "content"
+/** The old home page's hash links (`/#ship`) go to the terminal; `#contact` is a scene here too. */
+private val terminalLinks = SiteSection.entries.map { it.id }.filter { it != CONTACT_ID }
 
-private class Toast(val message: String, val id: Int)
+private const val PLAN = "plan"
+private const val BUILT = "built"
 
+/** heydeepak.dev: Buddy introduces Deepak, scene by scene. film/home.js plays it; without the script it reads from top to bottom. */
 @Page
 @Composable
 fun HomePage() {
-    val motion = remember { motionAllowed() }
-    // Read before markAppReady() below, in the same composition, so the grace timers can't fire in between.
-    val promptMotion = remember { motion && bakedHeroHidden() }
-    val textMotion = remember { promptMotion && bakedTextHidden() }
-    // The export prints every section; so does the app when the grace timer already showed the baked transcript.
-    val fullTranscript = remember { isExporting() || !bakedHeroHidden() }
-    val swarm = remember { swarmFor(motion, textMotion) }
-    DisposableEffect(Unit) {
-        markAppReady()
-        onDispose { }
-    }
-    // After the first render, so the agents find the blocks they build.
-    DisposableEffect(swarm) {
-        swarm?.start()
-        onDispose { swarm?.dispose() }
-    }
-    val scope = rememberCoroutineScope()
-    val shell = remember { ShellState(scope, promptMotion, fullTranscript, swarm) }
-    var paletteOpen by remember { mutableStateOf(false) }
-    var toast by remember { mutableStateOf<Toast?>(null) }
-
-    LaunchedEffect(toast?.id) {
-        if (toast != null) {
-            delay(TOAST_MS)
-            toast = null
+    FilmPage(FilmScript.HOME)
+    SiteHeader()
+    FilmCanvas()
+    Main(attrs = { id("main"); classes("story-line"); attr("data-terminal", terminalLinks.joinToString(" ")) }) {
+        Scene("hello", "face", "Hi. I’m Buddy, one of them. And who are you?", isFirst = true, title = { Lines(HERO_NAME, "builds teams", "of AI agents.") }) {
+            Choices {
+                Visitor("core", "hiring", "I’m hiring")
+                Visitor("factory", "product", "I build a product")
+                Visitor("night", "looking", "Just looking")
+                AskMe()
+            }
         }
-    }
-
-    val actions = remember {
-        fun showToast(message: String) {
-            toast = Toast(message, (toast?.id ?: 0) + 1)
+        Scene(
+            "core", "galaxy",
+            "Android, iOS, Flutter, React Native, JavaScript and React, at ${Profile.COMPANY}. Deepak led the move of the four mobile ones onto one core, and they shipped on the same day.",
+            title = { Lines("Six SDKs.", "Four already", "share one core.") },
+        ) {
+            Choices {
+                NextScene("factory", "How do the agents work?")
+                Door(WORK_PATH, "All the work")
+                AskMe()
+            }
         }
-        sectionCommands.map { command ->
-            PaletteAction("run", command.section.id, command.section.title) { shell.runTyped(command.section.id) }
-        } + listOf(
-            PaletteAction("run", "help", "every command") { shell.runTyped("help") },
-            PaletteAction("run", "clear", "clear the screen") { shell.clear() },
-            PaletteAction("copy", "Copy email", Profile.EMAIL) {
-                copyToClipboard(
-                    Profile.EMAIL,
-                    onCopied = { showToast("Email copied") },
-                    onFailed = { showToast("Couldn’t copy. Email: ${Profile.EMAIL}") },
-                )
+        Scene(
+            "factory", "plan",
+            "Look, everything stopped. The plan is ready, and the agents wait for a person. Today that’s you.",
+            title = { Lines("Nothing is built", "before a person", "says yes.") },
+        ) {
+            ChoicesWhen(PLAN) {
+                Action("approve", "Approve the plan", isMain = true)
+                Action("back", "Send it back")
+            }
+            ChoicesWhen(BUILT) {
+                NextScene("night", "What happens at night?")
+                AskMe()
+            }
+        }
+        Scene(
+            "night", "moon",
+            "Deepak slept, and I started ${OneNight.REPAIRS} repairs. A second agent checked each one. It can’t edit anything. It can only say yes or no.",
+            title = { Lines("One night,", "I repaired", "myself.") },
+        ) {
+            Choices {
+                Door("#no", "And what did it say?")
+                AskMe()
+            }
+        }
+        Scene(
+            "no", "no",
+            "And ${OneNight.LIVE} repairs went live. Deepak would rather have ${OneNight.REFUSED} times no than one bad install.",
+            title = {
+                Text("It said no")
+                Br()
+                B(attrs = { classes("count"); attr("data-times", "${OneNight.REFUSED}") }) { Text("${OneNight.REFUSED}") }
+                Text(" times.")
             },
-            PaletteAction("open", "Download resume", "resume.pdf") { openInNewTab(Profile.RESUME) },
-            PaletteAction("open", "Open GitHub", "github.com/Hey-Deepak") { openInNewTab(Profile.GITHUB) },
-            PaletteAction("open", "Open LinkedIn", "in/hey-deepak") { openInNewTab(Profile.LINKEDIN) },
-        )
-    }
-
-    GlobalShortcuts(
-        isPaletteOpen = { paletteOpen },
-        setPaletteOpen = { paletteOpen = it },
-        onClear = { shell.clear() },
-        onEscape = { swarm?.skip() },
-    )
-
-    A(href = "#$SHELL_INPUT_ID", attrs = { classes("skip-link") }) { Text("Skip to the command prompt") }
-    Div(attrs = { classes("term-page") }) {
-        Main(attrs = { id(MAIN_ID); classes("term"); attr("tabindex", "-1") }) {
-            TitleBar(swarm)
-            CompositionLocalProvider(LocalMotion provides promptMotion, LocalTextMotion provides textMotion) {
-                Shell(shell)
+        ) {
+            Choices {
+                NextScene(CONTACT_ID, "How do I reach Deepak?")
+                Door(Posts.selfRepair.path, "Read about that night")
+                AskMe()
+            }
+        }
+        Scene(CONTACT_ID, "human", "I only know what Deepak wrote down for me. Deepak knows the rest.", title = { Lines("Now talk", "to the human.") }) {
+            Choices {
+                MainDoor("mailto:${Profile.EMAIL}", "Write to Deepak")
+                ExternalLink(Profile.RESUME) { Text("Resume") }
+                ExternalLink(Profile.LINKEDIN) { Text("LinkedIn") }
+                ExternalLink(Profile.GITHUB) { Text("GitHub") }
+            }
+            P(attrs = { classes("small") }) {
+                Text("Last updated $LAST_UPDATED. Do you like to type? ")
+                A(href = "/terminal") { Text("There’s a terminal too") }
+                Text(".")
             }
         }
     }
-    if (paletteOpen) CommandPalette(actions, onClose = { paletteOpen = false })
-    Div(attrs = { classes("toast-region"); attr("role", "status"); attr("aria-live", "polite") }) {
-        toast?.let { current ->
-            key(current.id) { Div(attrs = { classes("toast") }) { Text(current.message) } }
-        }
-    }
+    BuddyFigure()
+    Div(attrs = { classes("tags"); attr("aria-hidden", "true") })
 }
 
-/**
- * ⌘K / Ctrl+K toggles the palette, `/` opens it, Esc closes it (or skips the agents' build), Ctrl+L clears
- * the screen. Typing a printable key while nothing has focus goes to the prompt, like a terminal that's always listening.
- */
 @Composable
-private fun GlobalShortcuts(isPaletteOpen: () -> Boolean, setPaletteOpen: (Boolean) -> Unit, onClear: () -> Unit, onEscape: () -> Unit) {
-    DisposableEffect(Unit) {
-        val listener: (Event) -> Unit = listener@{ event ->
-            val key = event as? KeyboardEvent ?: return@listener
-            when {
-                (key.metaKey || key.ctrlKey) && key.key.equals("k", ignoreCase = true) -> {
-                    key.preventDefault()
-                    setPaletteOpen(!isPaletteOpen())
-                }
-                key.key == "/" && !isPaletteOpen() && !isTyping() -> {
-                    key.preventDefault()
-                    setPaletteOpen(true)
-                }
-                key.key == "Escape" && isPaletteOpen() -> setPaletteOpen(false)
-                key.key == "Escape" -> onEscape()
-                key.ctrlKey && key.key.equals("l", ignoreCase = true) && !isPaletteOpen() && !isTyping() -> {
-                    key.preventDefault()
-                    onClear()
-                }
-                // No preventDefault: focusing the prompt now lets this very key land in it.
-                isPrintable(key) && !isPaletteOpen() && nothingFocused() -> focusById(SHELL_INPUT_ID)
-            }
+private fun Scene(id: String, picture: String, says: String, title: @Composable () -> Unit, isFirst: Boolean = false, choices: @Composable () -> Unit) {
+    Section(attrs = {
+        id(id)
+        classes("scene")
+        if (isFirst) classes("on")
+        attr("data-picture", picture)
+        if (picture == "galaxy") galaxyArms { name, value -> attr(name, value) }
+    }) {
+        if (isFirst) H1(attrs = { classes("title") }) { title() } else H2(attrs = { classes("title") }) { title() }
+        Div(attrs = { classes("talk") }) {
+            P(attrs = { classes("you") })
+            BuddySays(says)
+            choices()
         }
-        window.addEventListener("keydown", listener)
-        onDispose { window.removeEventListener("keydown", listener) }
     }
 }
 
-private fun isPrintable(key: KeyboardEvent) = key.key.length == 1 && !key.metaKey && !key.ctrlKey && !key.altKey
+/** An answer to "who are you?": it decides which scene comes next, and which ones after that. */
+@Composable
+private fun Visitor(scene: String, who: String, label: String) = A(href = "#$scene", attrs = { attr("data-who", who) }) { Text(label) }
 
-private fun isTyping(): Boolean {
-    val focused = document.activeElement as? HTMLElement ?: return false
-    return focused.tagName == "INPUT" || focused.tagName == "TEXTAREA" || focused.isContentEditable
-}
+/** Leads to the scene the visitor hasn't seen yet; [scene] is only the way for a browser without scripts. */
+@Composable
+private fun NextScene(scene: String, label: String) = A(href = "#$scene", attrs = { attr("data-next", "") }) { Text(label) }
 
-/** Nothing interactive has focus (the page, the window or the transcript), so a keystroke is meant for the prompt. */
-private fun nothingFocused(): Boolean {
-    val focused = document.activeElement as? HTMLElement ?: return true
-    return focused == document.body || focused.id == MAIN_ID || focused.id == TRANSCRIPT_ID
-}
+/** The factory's buttons before ([PLAN]) and after ([BUILT]) the visitor says yes. */
+@Composable
+private fun ChoicesWhen(state: String, choices: @Composable () -> Unit) = Div(attrs = {
+    classes("ask")
+    attr("data-when", state)
+    if (state == BUILT) attr("hidden", "")
+}) { choices() }
+
+@Composable
+private fun Action(name: String, label: String, isMain: Boolean = false) = Button(attrs = {
+    attr("type", "button")
+    attr("data-do", name)
+    if (isMain) classes("main-door")
+}) { Text(label) }

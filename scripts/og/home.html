@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>og.png: the first scene of the home page, standing still</title>
+<style>
+  @font-face { font-family: "JetBrains Mono"; font-weight: 400 800; src: url("../../site/src/jsMain/resources/public/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #080A10; color: #E8E6DF; font: 500 25px/1.45 "JetBrains Mono"; letter-spacing: -.03em; }
+  .film { position: absolute; inset: 0; width: 1200px; height: 630px; }
+  h1 { position: absolute; left: 56px; top: 62px; font-size: 62px; line-height: 1.08; letter-spacing: -.055em; }
+  .buddy { position: absolute; left: 44px; bottom: 44px; width: 132px; image-rendering: pixelated; }
+  p { position: absolute; left: 200px; bottom: 58px; }
+  p::before { content: "buddy > "; color: #00D4B4; }
+  p b { color: #F5A623; }
+</style>
+<canvas class="film"></canvas>
+<h1>Deepak Choudhary<br>builds teams<br>of AI agents.</h1>
+<canvas class="buddy" width="24" height="22"></canvas>
+<p>Hi. I’m Buddy.<br><b>heydeepak.dev</b></p>
+<script type="module">
+  const parts = '../../site/src/jsMain/resources/public/film/';
+  const {Film} = await import(`${parts}film.js`), {Buddy} = await import(`${parts}buddy.js`);
+  const face = Object.assign(new Image(), {src: `${parts}face.png`});
+  await Promise.all([face.decode(), document.fonts.load('700 40px "JetBrains Mono"')]);
+  new Buddy(document.querySelector('.buddy')).waves = true;
+  const film = new Film(document.querySelector('.film'), face);
+  film.still = true;
+  film.sharpness = 1;
+  film.words = [[56, 62, 640, 270], [44, 470, 460, 600]];
+  film.place({width: 1200, height: 630, at: [880, 318], stage: 640, size: 5.4, room: Infinity});
+  film.show('face', {atOnce: true});
+</script>
