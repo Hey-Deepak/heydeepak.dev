@@ -45,7 +45,8 @@ const val HERO_PITCH = "Android, iOS, Flutter and React Native at VideoSDK, and 
 
 /** The night of 29 to 30 Dec 2026, from the article about it; the home page tells the same story. */
 object OneNight {
-    const val REPAIRS = 26
+    const val TRIES = 26
+    const val REPAIRS = 14
     const val REFUSED = 17
     const val LIVE = 6
 }

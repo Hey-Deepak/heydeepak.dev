@@ -79,7 +79,7 @@ fun WorkPage() = AskPage(
         Ways(Way("Approve a plan", "/#factory"))
     }
     Answer("buddy") {
-        Say("Buddy answers simple things itself, and gives the real work to specialist agents on Deepak’s own computer. Risky steps wait for a tap on the phone. And it keeps a wiki, so it remembers what was decided and why.")
+        Say("Buddy answers simple things itself, and gives the real work to specialist agents on Deepak’s own computer. Risky steps can wait for a tap on the phone. And it keeps a wiki, so it remembers what was decided and why.")
         Pictures(
             "The real app, with sample data: ask for a fix, approve it on the phone, and what Buddy remembers.",
             buddyShots.filter { it.file in shownScreens }.map { Picture("/buddy/${it.file}", it.alt, it.width, it.height) },
