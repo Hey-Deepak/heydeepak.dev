@@ -55,13 +55,13 @@ class Post(
 object Posts {
     const val PATH = "/articles/"
     const val INTRO = "Notes from building my own AI assistant: what I tried, what broke, and what the numbers said."
-    val opening = Opening("prompt", "Deepak writes down what we try, what breaks, and what the numbers say. Pick a question, and you land on the answer.")
+    val opening = Opening("prompt", "Here is what we try, what breaks, and what the numbers say. Pick a question, and you land on the answer.")
     val head = PageHead(title = "Articles · $HERO_NAME", description = INTRO, url = "$SITE$PATH")
 
     val selfRepair = Post(
         slug = "self-repair",
         title = "I went to bed and told my assistant to heal itself.",
-        summary = "In the morning it had started 26 repairs, and it had said no to 17 of them by itself. " +
+        summary = "In the morning it had made 26 tries at 14 repairs, and 17 times it had said no to itself. " +
             "This is how it works, what went wrong, and what you can copy.",
         date = "2026-12-30",
         minutes = 4,
@@ -72,19 +72,19 @@ object Posts {
         ),
         opening = Opening(
             "moon",
-            "That was me. I started ${OneNight.REPAIRS} repairs, a second agent said no to ${OneNight.REFUSED} of them, and ${OneNight.LIVE} went live. Read on, or ask.",
+            "That was me. I made ${OneNight.TRIES} tries at ${OneNight.REPAIRS} repairs, a second agent said no ${OneNight.REFUSED} times, and ${OneNight.LIVE} went live. Read on, or ask.",
             doors = listOf("no", "wrong", "copy"),
         ),
         points = listOf(
-            Point("night", "What happened that night?", "${OneNight.REPAIRS} repairs started, ${OneNight.REFUSED} times I said no to myself, and ${OneNight.LIVE} went live. Deepak was asleep.", "result numbers sleep"),
+            Point("night", "What happened that night?", "${OneNight.TRIES} tries at ${OneNight.REPAIRS} repairs, ${OneNight.REFUSED} times I said no to myself, and ${OneNight.LIVE} went live. Deepak slept for most of it.", "result numbers sleep"),
             Point("why", "Why did you want this?", "So that Deepak doesn’t have to find every problem first.", "reason idea goal purpose"),
             Point("healers", "Is one healer enough?", "No. There are eight, and each one brings only one small repair at a time.", "how many agents roles security"),
             Point("no", "Who says no?", "A second agent. It hasn’t seen the first one working, and it can’t change anything.", "second agent check review approve trust big size"),
             Point("screen", "Can it see the app?", "At first it couldn’t. It was only reading the code. Now it gets pictures.", "ui design look visual pictures"),
             Point("check", "How do you know it’s fixed?", "I look again after some hours. Installed doesn’t mean fixed.", "test verify proof later hours long work"),
-            Point("wrong", "What went wrong?", "I got a diary, and my memory became worse.", "break broke broken fail mistake bug problem error"),
+            Point("wrong", "What went wrong?", "I got a diary, and in the test my memory became worse.", "break broke broken fail mistake bug problem error"),
             Point("copy", "What can I copy?", "Four things, and they work with any coding agent.", "tips advice start try own build learn use"),
-            Point("limits", "What can’t it do?", "Change its own rules. For that, it waits for Deepak’s tap.", "safe risk danger control permission allowed not change"),
+            Point("limits", "What can’t it do?", "Change its own rules. For that, it waits for Deepak’s OK.", "safe risk danger control permission allowed not change"),
         ),
     )
 
@@ -92,7 +92,7 @@ object Posts {
         slug = "memory-exam",
         title = "My assistant knew the answer. It just couldn’t find it.",
         summary = "Buddy has more than 1,600 pages of memory, so it got an exam with 24 questions. " +
-            "The fix that looked right helped nothing. A much smaller one found all 24.",
+            "The fix that looked right helped nothing. Three small ones found all 24.",
         date = "2026-12-31",
         minutes = 4,
         cover = PanePicture(
@@ -107,7 +107,7 @@ object Posts {
         ),
         points = listOf(
             Point("memory", "What does your assistant remember?", "What we solved, what we decided, and why. By now that’s more than 1,600 pages.", "store save wiki notes how many pages"),
-            Point("exam", "How do you test a memory?", "With 24 questions. The right page has to be in the first three, because I read only three.", "measure check three why"),
+            Point("exam", "How do you test a memory?", "With 24 questions. The right page has to be in the first three, because on a call I read only three.", "measure check three why"),
             Point("wrong-fix", "What was the obvious fix?", "Throw out the small words. All the tests were green, and it helped nothing.", "first idea filler small words fail mistake"),
             Point("helped", "What really helped?", "Two words that stand side by side count a little extra. And only seven small words are out.", "fix solution work better"),
             Point("today", "And today?", "The same question finds its page at number 2. The old search has it at number 7.", "now result example"),

@@ -16,7 +16,7 @@ fun MemoryExamPage() = PostPage(post) {
         Say("This is what I told Buddy in December. Buddy is my personal assistant. It runs on my Mac, and I talk to it from my phone. And it has a memory. When we solve something, it writes a page: what the problem was, what we decided, and why.")
         Pictures(
             post, "Buddy and its memory. The right page is there. It’s only looking at the wrong place.",
-            Picture("shelf.webp", "Pixel drawing: a small robot with a magnifying glass looks to the left, and behind it, in a wall full of books, one book glows.", 1600, 800),
+            Picture("shelf.webp", "Pixel drawing: a small robot stands in front of a wall full of books, and behind it one book glows.", 1600, 800),
         )
         Say("Why do I want that? Because then I don’t have to give the context every single time. And by now there are more than 1,600 pages. So it remembers a lot.")
         Say("But remembering is only one half. It also has to find the right page at the right moment, right?")
@@ -24,7 +24,7 @@ fun MemoryExamPage() = PostPage(post) {
 
     Answer("exam") {
         Say("So Buddy got an exam. 24 questions, the way I would ask them, and for each question we know the one page that has the answer. For example: “How do two of my separate assistant sessions talk to each other?”")
-        Say("And the rule is strict. The right page has to be in the first three. Why three? Because that’s what Buddy gets to read when I’m on a call with it. For Buddy, page number four doesn’t exist.")
+        Say("And the rule is strict. The right page has to be in the first three. Why three? Because that’s what Buddy gets to read when I’m on a call with it. For that search, page number four doesn’t exist.")
         Say("The first result was 19 out of 24. That doesn’t sound bad. But my question about the sessions was one of the five that failed. And the page was there. It was number 5.")
         Pictures(
             post, "It was not lost. It was number 5.",
@@ -48,7 +48,7 @@ fun MemoryExamPage() = PostPage(post) {
         )
         Say("So now two neighbours count a little extra. How much? Half of a normal word. With a full one, two other good pages fell out of the first three. With half, it was 22.")
         Say("And the second thing is funny, because it was the first idea again, only smaller. Not more than twenty words out, only seven: I, me, my, we, our, you and when. They only say who is asking, and when.")
-        Say("There was also one real bug. The search was reading “SDKs” as two words, “sd” and “ks”. With both of these fixed, it was 24.")
+        Say("There was also one real bug. The search was also reading “SDKs” as two extra words, “sd” and “ks”. With both of these fixed, it was 24.")
         Tally(
             "Right page in the first three, out of 24 questions.",
             TallyRow(19, '✓', "same", "the first exam"),

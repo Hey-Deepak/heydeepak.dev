@@ -4,8 +4,8 @@ import {search, wordsOf} from '../site/src/jsMain/resources/public/film/ask.js';
 
 const line = (id, question, text, also = '', isShort = false) => ({id, question, text, also, isShort});
 const PAGE = [
-  line('night', 'What happened that night?', '26 repairs started, and 6 went live.', 'result sleep', true),
-  line('night', 'What happened that night?', 'The 26 repairs that started that night.', 'result sleep'),
+  line('night', 'What happened that night?', '26 tries at 14 repairs, and 6 went live.', 'result sleep', true),
+  line('night', 'What happened that night?', 'The 26 tries of that night, at 14 repairs.', 'result sleep'),
   line('no', 'Who says no?', 'A second agent. It can’t change anything.', 'check review', true),
   line('no', 'Who says no?', 'That log had become 1,045 MB, so one agent builds the repair.', 'check review'),
   line('wrong', 'What went wrong?', 'I got a diary, and my memory became worse.', 'break bug', true),

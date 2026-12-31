@@ -1,6 +1,6 @@
-// What Buddy knows on the home page: a few answers Deepak wrote down. The real Buddy is not on this page.
+// What Buddy knows on the home page: a few answers. The real Buddy is not on this page.
 const ANSWERS = [
-  {on: /(real|chatgpt|claude|llm|gpt|human|robot|\bbot\b|\bai\?)/, say: 'The real Buddy runs on Deepak’s own computer. This one is small. It only knows the answers Deepak wrote down.'},
+  {on: /(real|chatgpt|claude|llm|gpt|human|robot|\bbot\b|\bai\?)/, say: 'The real Buddy runs on Deepak’s own computer. This one is small. It only knows a few answers.'},
   {on: /(who are you|your name|buddy)/, say: 'I’m Deepak’s personal assistant. You talk to me on the phone, and I run a team of AI agents on the computer.'},
   {on: /(hir(e|ing)|\bjobs?\b|freelance)/, scene: 'contact', say: 'That one is for Deepak. Write, and a person answers you.'},
   {on: /(contact|e-?mail|\bcall\b|meet|reach|write to)/, scene: 'contact'},

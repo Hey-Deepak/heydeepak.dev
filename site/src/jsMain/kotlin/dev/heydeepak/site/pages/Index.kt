@@ -55,7 +55,7 @@ fun HomePage() {
         }
         Scene(
             "night", "moon",
-            "Deepak slept, and I started ${OneNight.REPAIRS} repairs. A second agent checked each one. It can’t edit anything. It can only say yes or no.",
+            "Deepak went to bed, and I made ${OneNight.TRIES} tries at ${OneNight.REPAIRS} repairs. A second agent checked every change. It can’t edit anything. It can only say yes or no.",
             title = { Lines("One night,", "I repaired", "myself.") },
         ) {
             Choices {
@@ -79,7 +79,7 @@ fun HomePage() {
                 AskMe()
             }
         }
-        Scene(CONTACT_ID, "human", "I only know what Deepak wrote down for me. Deepak knows the rest.", title = { Lines("Now talk", "to the human.") }) {
+        Scene(CONTACT_ID, "human", "I only know a few answers. Deepak knows the rest.", title = { Lines("Now talk", "to the human.") }) {
             Choices {
                 MainDoor("mailto:${Profile.EMAIL}", "Write to Deepak")
                 ExternalLink(Profile.RESUME) { Text("Resume") }
